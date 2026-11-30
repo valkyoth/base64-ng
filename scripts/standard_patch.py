@@ -10,6 +10,9 @@ RELEASE = {"version": "2.1.1", "policy": "selective-patch"}
 REVIEWED = "9a045427e28ad431c4405dfc5bf3ae6f4c5e7950"
 SYNC_RELEASE = {"version": "2.1.2", "policy": "synced-family"}
 SYNC_REVIEWED = "dddd238a27b5c802bc387f4acaa26e8ed146a9ad"
+SYNC_TRANSPORT_FIX = "2bab11137133335acbf17ed74d0e99184c197a81"
+TRANSPORT_PATHS = {"docs/RELEASE.md", "scripts/crates_io_transport.py",
+                   "scripts/test-crates-io-transport.py"}
 SYNC_CLOSEOUT_PATHS = {
     "docs/RELEASE_STANDARD.md", "scripts/standard_patch.py", "scripts/standard_release.py",
     "scripts/test-standard-release.py", "scripts/test-release-readiness.sh",
@@ -33,31 +36,62 @@ def plan(root):
     return tomllib.loads(read_regular(root / "release-crates.toml").decode())
 
 
+def check_sync_history(root, tip):
+    seen_fix = False
+    while tip != SYNC_REVIEWED:
+        # Inspect actual parent headers, not a path-filtered or simplified git log.
+        header = git(root, "cat-file", "commit", tip).split(b"\n\n", 1)[0]
+        parents = [line[7:].decode("ascii") for line in header.split(b"\n") if line.startswith(b"parent ")]
+        if len(parents) != 1:
+            raise ValueError("maintenance history must be linear: " + tip)
+        parent = parents[0]
+        allowed = TRANSPORT_PATHS if tip == SYNC_TRANSPORT_FIX else SYNC_CLOSEOUT_PATHS
+        raw = git(root, "diff-tree", "-r", "-t", "--raw", "--no-commit-id", "--no-renames",
+                  "--ignore-submodules=none", "-z", parent, tip, "--")
+        # With renames disabled each raw record is exactly metadata NUL path NUL.
+        fields = raw.split(b"\0")
+        touched = set()
+        for i in range(0, len(fields) - 1, 2):
+            old, new = fields[i].split()[:2]
+            path = fields[i + 1].decode()
+            if old == b":040000" and new == b"040000" and path in ("docs", "scripts"):
+                continue  # Existing container trees for the permitted regular files.
+            if path not in allowed:
+                raise ValueError(f"change outside the reviewed maintenance scope at {tip}: {path}")
+            if old not in (b":100644", b":100755") or new != old[1:]:
+                raise ValueError(f"maintenance closeout file removed or mode changed at {tip}: {path}")
+            touched.add(path)
+        if tip == SYNC_TRANSPORT_FIX:
+            if touched != TRANSPORT_PATHS:
+                raise ValueError("registry timing correction inventory mismatch")
+            seen_fix = True
+        tip = parent
+    if not seen_fix:
+        raise ValueError("required registry timing correction is missing from maintenance history")
+
+
 def impact(root, current, release):
     if release == SYNC_RELEASE:
-        anchor, allowed = SYNC_REVIEWED, SYNC_CLOSEOUT_PATHS
+        anchor = SYNC_REVIEWED
     elif release == RELEASE:
-        anchor, allowed = REVIEWED, CLOSEOUT_PATHS
+        anchor = REVIEWED
     else:
         raise ValueError("unsupported maintenance release plan")
     git(root, "merge-base", "--is-ancestor", anchor, current["commit"])
-    paths = sorted(filter(None, git(root, "diff", "--no-renames", "--name-only", "-z",
+    paths = sorted(filter(None, git(root, "diff", "--no-renames", "--ignore-submodules=none", "--name-only", "-z",
                                     anchor, current["commit"]).decode().split("\0")))
-    unexpected = set(paths) - allowed
-    if release == RELEASE and unexpected == CI_CORRECTION.keys() and all(
-        git(root, "ls-tree", current["commit"], "--", path).decode().rstrip("\n")
-        == f"100644 blob {blob}\t{path}" for path, blob in CI_CORRECTION.items()
-    ):
-        unexpected.clear()
-    if unexpected:
-        raise ValueError("change outside the reviewed maintenance scope: " +
-                         ", ".join(sorted(unexpected)))
     if release == SYNC_RELEASE:
-        for path in paths:
-            original = git(root, "ls-tree", anchor, "--", path).split()
-            updated = git(root, "ls-tree", current["commit"], "--", path).split()
-            if original[:1] not in ([b"100644"], [b"100755"]) or updated[:2] != original[:2]:
-                raise ValueError("maintenance closeout file removed or mode changed: " + path)
+        check_sync_history(root, current["commit"])
+    else:
+        unexpected = set(paths) - CLOSEOUT_PATHS
+        if unexpected == CI_CORRECTION.keys() and all(
+            git(root, "ls-tree", current["commit"], "--", path).decode().rstrip("\n")
+            == f"100644 blob {blob}\t{path}" for path, blob in CI_CORRECTION.items()
+        ):
+            unexpected.clear()
+        if unexpected:
+            raise ValueError("change outside the reviewed maintenance scope: " +
+                             ", ".join(sorted(unexpected)))
     return {"baseline": {"commit": anchor,
                          "tree": git(root, "rev-parse", anchor + "^{tree}").decode().strip()},
             "paths": paths}

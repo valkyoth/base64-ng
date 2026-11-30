@@ -404,25 +404,34 @@ class SourceTests(unittest.TestCase):
 
     def test_synchronized_patch_scope(self):
         doc = "docs/RELEASE_STANDARD.md"
+        rules = standard.standard_patch
         self.write(doc, "original")
+        for path in rules.TRANSPORT_PATHS:
+            self.write(path, "old")
         self.write("release-crates.toml", '[release]\nversion="2.1.2"\npolicy="synced-family"')
         anchor = self.commit()
+        for path in rules.TRANSPORT_PATHS:
+            self.write(path, "correction")
+        fix = self.commit()
         self.write(doc, "closeout changes")
-        self.commit()
-        with patch.object(standard.standard_patch, "SYNC_REVIEWED", anchor):
+        clean = self.commit()
+        with patch.object(rules, "SYNC_REVIEWED", anchor), patch.object(rules, "SYNC_TRANSPORT_FIX", fix):
             policy, impact = self.assess()
             self.assertIsNone(policy)
-            self.assertEqual(impact, {"paths": [doc], "baseline": {
+            self.assertEqual(impact, {"paths": sorted({doc} | rules.TRANSPORT_PATHS), "baseline": {
                 "commit": anchor, "tree": self.git("rev-parse", anchor + "^{tree}")}})
             (self.root / doc).unlink()
             self.commit()
             with self.assertRaisesRegex(ValueError, "removed or mode"):
                 self.assess()
             self.git("revert", "--no-edit", "--no-gpg-sign", "HEAD")
+            with self.assertRaisesRegex(ValueError, "removed or mode"):
+                self.assess()
             for path in ("scripts/crates_io_transport.py", "scripts/release_crates.py",
                          "release-crates.toml", ".github/workflows/ci.yml",
                          "Cargo.lock", "rust-toolchain.toml", "src/lib.rs"):
                 with self.subTest(path=path):
+                    self.git("switch", "--detach", clean)
                     if path == "release-crates.toml":
                         self.write(path, (self.root / path).read_text() + "\n# edit")
                     else:
@@ -431,6 +440,21 @@ class SourceTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "maintenance scope"):
                         self.assess()
                     self.git("revert", "--no-edit", "--no-gpg-sign", "HEAD")
+                    self.assertEqual(self.git("rev-parse", "HEAD^{tree}"), self.git("rev-parse", clean + "^{tree}"))
+                    with self.assertRaisesRegex(ValueError, "maintenance scope"):
+                        self.assess()
+            self.git("switch", "--detach", clean)
+            merge = self.git("commit-tree", "HEAD^{tree}", "-p", clean, "-p", anchor, "-m", "fixture merge")
+            self.git("switch", "--detach", merge)
+            with self.assertRaisesRegex(ValueError, "must be linear"):
+                self.assess()
+            self.git("switch", "--detach", anchor)
+            with self.assertRaisesRegex(ValueError, "correction is missing"):
+                self.assess()
+            with patch.object(rules, "SYNC_TRANSPORT_FIX", clean):
+                self.git("switch", "--detach", clean)
+                with self.assertRaisesRegex(ValueError, "maintenance scope|inventory mismatch"):
+                    self.assess()
             self.write("release-crates.toml", '[release]\nversion="2.1.2"\npolicy="selective-patch"')
             self.commit()
             with self.assertRaisesRegex(ValueError, "unsupported standard release"):

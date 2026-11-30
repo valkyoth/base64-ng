@@ -87,9 +87,16 @@ it does not claim those properties were verified on the new binaries.
 ### 2.1.2 Maintenance Patch
 
 The baseline is `dddd238a27b5c802bc387f4acaa26e8ed146a9ad`, including
-the reviewed crate-publisher fixes. Only the standard finalizer, patch rules,
-their regression tests and this document may differ. The 2.1.1 CI exception
-does not apply. Changes to package, compiler, publisher or workflow inputs
+the reviewed crate-publisher fixes. The finalizer checks every parent-to-child
+change from that baseline and rejects merges. A forbidden edit still fails
+after a revert, even though the checklist shows only the net diff.
+
+Only the standard finalizer, patch rules, their regression tests and this
+document may change. The sole publisher exception is commit
+`2bab11137133335acbf17ed74d0e99184c197a81`, limited to the registry retry
+budget, its regression tests and the publishing instructions. The exception
+does not permit later edits to those files. The 2.1.1 CI exception does not
+apply. Other changes to package, compiler, publisher or workflow inputs
 require reassessment.
 
 Use the maintenance checklist above, including `compiler-and-dependency-validation`,
