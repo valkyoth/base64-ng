@@ -17,8 +17,9 @@ candidate boundary. The synchronized publish plan does not authorize release
 without Commit 55, final pentest acceptance, green required CI, and the signed
 tag.
 
-After a synchronized major or minor release, patch releases use the
-`selective-patch` plan. The core release version and only companions with
+The 2.1.2 maintenance release uses `synced-family` for all 13 crates and
+the npm loader. Patch releases can instead use the `selective-patch` plan
+(as in 2.1.1). Under that policy the core release version and only companions with
 package changes are published; unchanged companions retain their prior patch
 version because their compatible Cargo requirements already admit the new core
 patch. The npm WASM loader is versioned and published only when its package or
@@ -173,7 +174,7 @@ matrix.
 
 ```sh
 cargo install --locked cargo-audit --version 0.23.0
-cargo install --locked cargo-deny --version 0.22.0
+cargo install --locked cargo-deny --version 0.22.2
 cargo install --locked cargo-license --version 0.7.0
 cargo install --locked cargo-sbom --version 0.10.0
 cargo install --locked cargo-nextest --version 0.9.152
@@ -532,6 +533,13 @@ waits for crates.io visibility, and then publishes all selected dependent
 companions in the order recorded by `release-crates.toml`: IMAP, MIME,
 multibase, password-record, OpenPGP, PEM, sanitization, derive, Serde, bytes,
 subtle, and Tokio.
+
+There is no Enter prompt between packages. The helper checks the crates.io
+sparse index for each exact, non-yanked version (including the last) and spaces
+updates at least two minutes apart within a run. It honors registry retry times
+for explicit upload rate limits. On a timeout or ambiguous upload failure,
+verify the version and checksum on crates.io before using `--start-at` with
+the first unpublished crate. A dry run performs no uploads or registry waits.
 
 The publish helper intentionally does not rerun Kani by default. Kani belongs
 to the pre-tag stable release gate so a verifier failure does not happen after

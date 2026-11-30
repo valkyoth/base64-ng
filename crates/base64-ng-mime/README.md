@@ -25,10 +25,10 @@
 
 # base64-ng-mime
 
-Candidate source: `2.1.0`, not published. Publication metadata is prepared;
+Candidate source: `2.1.2`, not published. Publication metadata is prepared;
 final campaigns, review, CI and the signed tag remain required by the
 [2.1 commit plan](../../docs/2.1.0-release-plan.md). Dependency examples target
-2.1.0 after publication; use a reviewed Git revision or local path before then.
+2.1.2 after publication; use a reviewed Git revision or local path before then.
 
 The current MIME encoder and decoder process scalar quanta; no SIMD forwarding feature is offered.
 See the [2.1 companion feature matrix](../../docs/COMPANION_FEATURES_2.1.md).

@@ -2,6 +2,8 @@
 
 This is the default maintainer process. The executable closeout supports the
 synchronized 2.1.0 family and the reviewed 2.1.1 selective maintenance patch.
+The synchronized 2.1.2 candidate is being prepared for review. The previous
+patch approval and its example tag below do not apply to 2.1.2.
 The older detailed campaign gates remain available for explicitly requested
 high-assurance work. Neither process is a military or whole-program certification.
 

@@ -1,102 +1,102 @@
 [release]
-version = "2.1.1"
-policy = "selective-patch"
+version = "2.1.2"
+policy = "synced-family"
 
 [npm]
 name = "@valkyoth/base64-ng-wasm-loader"
-previous_version = "2.1.0"
-version = "2.1.1"
+previous_version = "2.1.1"
+version = "2.1.2"
 change = "code"
 publish = true
-reason = "Rebuild the WASM binaries with Rust 1.100.0."
+reason = "Rebuild the WASM binaries with Rust 1.100.1."
 
 [crates."base64-ng"]
-previous_version = "2.1.0"
-version = "2.1.1"
+previous_version = "2.1.1"
+version = "2.1.2"
 change = "metadata"
 publish = true
 reason = "Refresh the release toolchain and package documentation."
 
 [crates."base64-ng-sanitization"]
-previous_version = "2.1.0"
-version = "2.1.1"
+previous_version = "2.1.1"
+version = "2.1.2"
 change = "dependency"
 publish = true
-reason = "Update the exact sanitization pin to 2.2.0."
+reason = "Update the exact sanitization pin to 2.2.1."
 
 [crates."base64-ng-derive"]
 previous_version = "2.1.0"
-version = "2.1.0"
-change = "unchanged"
-publish = false
-reason = "No package changes since 2.1.0."
+version = "2.1.2"
+change = "dependency"
+publish = true
+reason = "Synchronize the core dependency and package version."
 
 [crates."base64-ng-imap"]
 previous_version = "2.1.0"
-version = "2.1.0"
-change = "unchanged"
-publish = false
-reason = "No package changes since 2.1.0."
+version = "2.1.2"
+change = "dependency"
+publish = true
+reason = "Synchronize the core dependency and package version."
 
 [crates."base64-ng-mime"]
 previous_version = "2.1.0"
-version = "2.1.0"
-change = "unchanged"
-publish = false
-reason = "No package changes since 2.1.0."
+version = "2.1.2"
+change = "dependency"
+publish = true
+reason = "Synchronize the core dependency and package version."
 
 [crates."base64-ng-multibase"]
 previous_version = "2.1.0"
-version = "2.1.0"
-change = "unchanged"
-publish = false
-reason = "No package changes since 2.1.0."
+version = "2.1.2"
+change = "dependency"
+publish = true
+reason = "Synchronize the core dependency and package version."
 
 [crates."base64-ng-password"]
 previous_version = "2.1.0"
-version = "2.1.0"
-change = "unchanged"
-publish = false
-reason = "No package changes since 2.1.0."
+version = "2.1.2"
+change = "dependency"
+publish = true
+reason = "Synchronize the core dependency and package version."
 
 [crates."base64-ng-openpgp"]
 previous_version = "2.1.0"
-version = "2.1.0"
-change = "unchanged"
-publish = false
-reason = "No package changes since 2.1.0."
+version = "2.1.2"
+change = "dependency"
+publish = true
+reason = "Synchronize the core dependency and package version."
 
 [crates."base64-ng-pem"]
 previous_version = "2.1.0"
-version = "2.1.0"
-change = "unchanged"
-publish = false
-reason = "No package changes since 2.1.0."
+version = "2.1.2"
+change = "dependency"
+publish = true
+reason = "Synchronize the core dependency and package version."
 
 [crates."base64-ng-serde"]
-previous_version = "2.1.0"
-version = "2.1.1"
+previous_version = "2.1.1"
+version = "2.1.2"
 change = "dependency"
 publish = true
-reason = "Update the serde_json test dependency to 1.0.154."
+reason = "Synchronize the core dependency and package version."
 
 [crates."base64-ng-bytes"]
-previous_version = "2.1.0"
-version = "2.1.1"
+previous_version = "2.1.1"
+version = "2.1.2"
 change = "dependency"
 publish = true
-reason = "Update bytes to 1.12.2."
+reason = "Synchronize the core dependency and package version."
 
 [crates."base64-ng-subtle"]
 previous_version = "2.1.0"
-version = "2.1.0"
-change = "unchanged"
-publish = false
-reason = "No package changes since 2.1.0."
-
-[crates."base64-ng-tokio"]
-previous_version = "2.1.0"
-version = "2.1.1"
+version = "2.1.2"
 change = "dependency"
 publish = true
-reason = "Update Tokio to 1.54.1."
+reason = "Synchronize the core dependency and package version."
+
+[crates."base64-ng-tokio"]
+previous_version = "2.1.1"
+version = "2.1.2"
+change = "dependency"
+publish = true
+reason = "Synchronize the core dependency and package version."

@@ -11,6 +11,7 @@ import json
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -466,11 +467,14 @@ def test_publish_sequence_dry_runs_dependents_after_index_wait() -> None:
             f"wait {package} {version}"
         )
 
-        release_crates.publish_sequence(
-            SimpleNamespace(skip_checks=False, dry_run=False),
-            ("base64-ng", "base64-ng-serde"),
-            plan,
-        )
+        with patch.object(release_crates.time, "monotonic", side_effect=[1000, 1002, 1022, 1128]), \
+                patch.object(release_crates.transport, "delay") as delay:
+            release_crates.publish_sequence(
+                SimpleNamespace(skip_checks=False, dry_run=False),
+                ("base64-ng", "base64-ng-serde"),
+                plan,
+            )
+            assert delay.call_args.args == (100, "Publication pacing")
     finally:
         release_crates.publish_dry_run = original_publish_dry_run
         release_crates.publish = original_publish
@@ -482,6 +486,7 @@ def test_publish_sequence_dry_runs_dependents_after_index_wait() -> None:
         "wait base64-ng 1.0.10",
         "dry-run base64-ng-serde",
         "publish base64-ng-serde",
+        "wait base64-ng-serde 1.0.10",
     ]
 
 

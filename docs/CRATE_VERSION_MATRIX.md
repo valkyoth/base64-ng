@@ -5,6 +5,10 @@ crate remains the stable user entry point; companion crates are optional
 integration packages for applications that explicitly admit their dependency
 sets.
 
+## 2.1.2 Synchronized Maintenance Release
+
+The core, all twelve companions and the npm WASM loader move to 2.1.2 together.
+
 ## 2.1.1 Selective Patch Release
 
 Publish the core, bytes, serde, sanitization and Tokio crates at 2.1.1.

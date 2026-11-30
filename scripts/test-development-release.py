@@ -55,7 +55,7 @@ def main():
         root = Path(raw)
         scripts = root / "scripts"
         scripts.mkdir()
-        for name in ("release_crates.py", "release_wasm_loader.sh",
+        for name in ("release_crates.py", "crates_io_transport.py", "release_wasm_loader.sh",
                      "stable_release_gate.sh", "validate-release-readiness.sh"):
             shutil.copy2(ROOT / "scripts" / name, scripts / name)
         path = root / "release-crates.toml"

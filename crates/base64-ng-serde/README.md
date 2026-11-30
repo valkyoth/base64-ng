@@ -25,7 +25,7 @@
 
 # base64-ng-serde
 
-This README describes the 2.1.1 maintenance release of this companion.
+This README describes the 2.1.2 maintenance release of this companion.
 
 ### Optional acceleration (2.1 development)
 

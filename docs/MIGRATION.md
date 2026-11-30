@@ -1,11 +1,10 @@
 # Migrating To base64-ng 2.x
 
-## From 2.0 To 2.1 (Unreleased)
+## From 2.0 To 2.1
 
 Existing calls and default features remain compatible; MSRV is still 1.90.
-The active compiler is 1.99.0. Use the development dependency shown in the
-README until 2.1.0 is published. All family versions are synchronized for this
-minor release; selective patch releases remain possible afterwards.
+The active compiler for the 2.1.2 maintenance release is 1.100.1.
+All family versions are synchronized for this patch.
 
 - `Auto` keeps complete grammar validation and exact diagnostics, using the
   portable table or an admitted vector validator where eligible. It does not
@@ -67,14 +66,14 @@ are not the recommended API for new 2.0 code.
 
 ```toml
 [dependencies]
-base64-ng = "2.1.1"
+base64-ng = "2.1.2"
 ```
 
 For `no_std` without allocation:
 
 ```toml
 [dependencies]
-base64-ng = { version = "2.1.0", default-features = false }
+base64-ng = { version = "2.1.2", default-features = false }
 ```
 
 Enable ordinary runtime SIMD with `features = ["simd"]`, synchronous
@@ -256,10 +255,10 @@ ecosystem integrations are separate synchronized packages:
 
 ```toml
 [dependencies]
-base64-ng = "2.1.1"
-base64-ng-tokio = "2.1.1"
-base64-ng-bytes = "2.1.1"
-base64-ng-serde = "2.1.1"
+base64-ng = "2.1.2"
+base64-ng-tokio = "2.1.2"
+base64-ng-bytes = "2.1.2"
+base64-ng-serde = "2.1.2"
 ```
 
 The Tokio and bytes state machines expose accepted/committed progress,

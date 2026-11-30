@@ -22,7 +22,7 @@ and in-place bulk processing. The shared route's size floors are recorded in
 not a claim that every 2.1 public wrapper uses those floors. Reference validation
 and checked output remain explicit. No new automatic AVX-512 decode, SVE or
 broader RVV admission is made.
-Release status: `2.1.1` candidate. The 2.1.0 tag records the preceding
+Release status: `2.1.2` candidate. The 2.1.1 tag records the preceding
 release, including its compiler-specific evidence.
 
 - Admitted backends: AVX-512 VBMI encode, AVX2 encode, SSSE3/SSE4.1 encode,

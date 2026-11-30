@@ -25,7 +25,7 @@
 
 # base64-ng-sanitization
 
-This README describes the 2.1.1 maintenance release of this companion.
+This README describes the 2.1.2 maintenance release of this companion.
 
 This companion owns protected memory and secret processing, not ordinary bulk decoding; no SIMD forwarding feature is offered.
 See the [2.1 companion feature matrix](../../docs/COMPANION_FEATURES_2.1.md).
@@ -38,8 +38,8 @@ constant-time-oriented Base64 decode into clear-on-drop secret containers.
 
 ```toml
 [dependencies]
-base64-ng = { version = "2.1.1", default-features = false }
-base64-ng-sanitization = { version = "2.1.1", default-features = false }
+base64-ng = { version = "2.1.2", default-features = false }
+base64-ng-sanitization = { version = "2.1.2", default-features = false }
 ```
 
 ```rust
@@ -59,7 +59,7 @@ assert!(secret.sanitization_verify(
 Enable `alloc` for heap-backed `sanitization::SecretVec` helpers:
 
 ```toml
-base64-ng-sanitization = { version = "2.1.1", features = ["alloc"] }
+base64-ng-sanitization = { version = "2.1.2", features = ["alloc"] }
 ```
 
 The convenience `decode_secret_vec` and `decode_secret_vec_staged` methods
@@ -86,12 +86,12 @@ protected storage, or the protected mapping APIs below.
 
 For high-assurance x86_64 or AArch64 native deployments, enable locked storage
 helpers. This
-uses `sanitization` 2.2.0's hardened native controls, including memory locking,
+uses `sanitization` 2.2.1's hardened native controls, including memory locking,
 strict random canaries, and strict assembly comparison, and decodes directly
 into locked memory:
 
 ```toml
-base64-ng-sanitization = { version = "2.1.1", features = ["high-assurance"] }
+base64-ng-sanitization = { version = "2.1.2", features = ["high-assurance"] }
 ```
 
 ```rust
@@ -126,7 +126,7 @@ key.try_with_secret(|bytes| assert_eq!(bytes, b"hello"))?;
 
 The built-in fixed-size and dynamic `_checked` methods establish required
 memory-lock, dump, and fork controls before decoding plaintext into the
-mapping. Dynamic decode uses sanitization 2.2.0's protected-capacity fill
+mapping. Dynamic decode uses sanitization 2.2.1's protected-capacity fill
 constructor, whose closure is not invoked when a required control fails.
 External implementations of `CtDecodeSanitizationExt` must implement every
 locked checked/fill method explicitly; 2.0 has no post-construction
@@ -184,7 +184,7 @@ secret-container API pointed at the constant-time-oriented decode path.
 
 `base64-ng-sanitization` also re-exports `sanitization::ct` and adds
 `SanitizationCtEqExt` for comparing decoded `SecretBytes` and `SecretVec`
-values through `sanitization` 2.2.0's native `Choice` API. This gives projects
+values through `sanitization` 2.2.1's native `Choice` API. This gives projects
 that already admit `sanitization` a dependency-free alternative to external
 `subtle` integration:
 
@@ -204,7 +204,7 @@ For deployments that want `sanitization`'s assembly-backed comparison checks,
 enable the passthrough features:
 
 ```toml
-base64-ng-sanitization = { version = "2.1.1", features = ["strict-compare"] }
+base64-ng-sanitization = { version = "2.1.2", features = ["strict-compare"] }
 ```
 
 The previous companion feature name `strict-ct` remains as an alias for

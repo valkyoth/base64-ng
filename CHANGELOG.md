@@ -1,6 +1,14 @@
 # Changelog
 
-## 2.1.1 - Unreleased
+## 2.1.2 - Unreleased
+
+- Build with Rust 1.100.1, retaining the Rust 1.90 MSRV.
+- Pin the sanitization companion to sanitization 2.2.1 and rebuild the npm WASM artifacts.
+- Refresh fuzz build dependencies and CI tool pins. No core codec changes.
+- Synchronize all Rust packages and the npm loader at 2.1.2. The crate publisher
+  now waits for registry indexing and paces uploads without per-package prompts.
+
+## 2.1.1
 
 - Build with Rust 1.100.0 and test compatibility down to Rust 1.90.
 - Update bytes, Tokio, sanitization and Serde test dependencies, refresh CI

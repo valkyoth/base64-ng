@@ -10,6 +10,8 @@ import sys
 import time
 from pathlib import Path
 
+import crates_io_transport as transport
+
 try:
     import tomllib
 except ModuleNotFoundError:  # pragma: no cover - release host guard.
@@ -416,7 +418,7 @@ def confirm_no_verify(args: argparse.Namespace) -> int:
 
 
 def publish_dry_run(package: str, args: argparse.Namespace) -> None:
-    command = ["cargo", "publish", "-p", package, "--dry-run"]
+    command = ["cargo", "publish", "--locked", "--registry", "crates-io", "-p", package, "--dry-run"]
     if args.allow_dirty:
         command.append("--allow-dirty")
     run(command, dry_run=args.dry_run)
@@ -463,30 +465,31 @@ def wait_for_index(package: str, version: str, *, dry_run: bool) -> None:
             "before continuing"
         )
         return
-    print(f"Published {package} {version}.")
-    print(f"Wait until crates.io shows: https://crates.io/crates/{package}/{version}")
-    print("Then press Enter to continue with dependent crates.")
-    input()
-    time.sleep(5)
+    transport.wait_index(package, version)
 
 
 def publish(package: str, args: argparse.Namespace) -> None:
-    command = ["cargo", "publish", "-p", package]
+    command = ["cargo", "publish", "--locked", "--registry", "crates-io", "-p", package]
     if args.allow_dirty:
         command.append("--allow-dirty")
     if args.no_verify:
         command.append("--no-verify")
-    run(command, dry_run=args.dry_run)
+    print(f"+ {' '.join(command)}", flush=True)
+    if not args.dry_run:
+        transport.upload(command, ROOT, package, args.version)
 
 
 def publish_sequence(args: argparse.Namespace, steps: tuple[str, ...], plan: dict) -> None:
-    for index, package in enumerate(steps):
+    next_upload = 0.0
+    for package in steps:
         if not args.skip_checks:
             publish_dry_run(package, args)
+        if not args.dry_run:
+            transport.delay(next_upload - time.monotonic(), "Publication pacing")
         publish(package, args)
+        next_upload = time.monotonic() + transport.UPDATE_INTERVAL
         version = plan["crates"][package]["version"]
-        if index != len(steps) - 1:
-            wait_for_index(package, version, dry_run=args.dry_run)
+        wait_for_index(package, version, dry_run=args.dry_run)
 
 
 def main() -> int:
