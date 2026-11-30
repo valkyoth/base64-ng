@@ -453,40 +453,28 @@ def test_publish_sequence_dry_runs_dependents_after_index_wait() -> None:
     plan["crates"]["base64-ng-serde"]["version"] = "1.0.10"
     events: list[str] = []
 
-    original_publish_dry_run = release_crates.publish_dry_run
-    original_publish = release_crates.publish
-    original_wait_for_index = release_crates.wait_for_index
-    try:
-        release_crates.publish_dry_run = lambda package, args: events.append(
-            f"dry-run {package}"
+    with patch.object(release_crates, "publish_dry_run", side_effect=lambda p, a: events.append(f"dry-run {p}")), \
+            patch.object(release_crates, "package_checksum", side_effect=lambda p, v, a: f"digest-{p}"), \
+            patch.object(release_crates.transport, "upload", side_effect=lambda cmd, root, p, v, digest:
+                         events.append(f"publish {digest}")), \
+            patch.object(release_crates.transport, "wait_index", side_effect=lambda p, v, digest:
+                         events.append(f"wait {p} {v} {digest}")), \
+            patch.object(release_crates.time, "monotonic", side_effect=[1000, 1002, 1022, 1128]), \
+            patch.object(release_crates.transport, "delay") as delay:
+        release_crates.publish_sequence(
+            SimpleNamespace(skip_checks=False, dry_run=False, allow_dirty=False, no_verify=False),
+            ("base64-ng", "base64-ng-serde"),
+            plan,
         )
-        release_crates.publish = lambda package, args: events.append(
-            f"publish {package}"
-        )
-        release_crates.wait_for_index = lambda package, version, dry_run: events.append(
-            f"wait {package} {version}"
-        )
-
-        with patch.object(release_crates.time, "monotonic", side_effect=[1000, 1002, 1022, 1128]), \
-                patch.object(release_crates.transport, "delay") as delay:
-            release_crates.publish_sequence(
-                SimpleNamespace(skip_checks=False, dry_run=False),
-                ("base64-ng", "base64-ng-serde"),
-                plan,
-            )
-            assert delay.call_args.args == (100, "Publication pacing")
-    finally:
-        release_crates.publish_dry_run = original_publish_dry_run
-        release_crates.publish = original_publish
-        release_crates.wait_for_index = original_wait_for_index
+        assert delay.call_args.args == (100, "Publication pacing")
 
     assert events == [
         "dry-run base64-ng",
-        "publish base64-ng",
-        "wait base64-ng 1.0.10",
+        "publish digest-base64-ng",
+        "wait base64-ng 1.0.10 digest-base64-ng",
         "dry-run base64-ng-serde",
-        "publish base64-ng-serde",
-        "wait base64-ng-serde 1.0.10",
+        "publish digest-base64-ng-serde",
+        "wait base64-ng-serde 1.0.10 digest-base64-ng-serde",
     ]
 
 

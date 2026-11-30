@@ -534,12 +534,16 @@ companions in the order recorded by `release-crates.toml`: IMAP, MIME,
 multibase, password-record, OpenPGP, PEM, sanitization, derive, Serde, bytes,
 subtle, and Tokio.
 
-There is no Enter prompt between packages. The helper checks the crates.io
-sparse index for each exact, non-yanked version (including the last) and spaces
+There is no Enter prompt between packages. Before each upload, the helper
+hashes a fresh, locked crate archive. It requires the crates.io sparse index to
+confirm the same SHA-256 for each exact, non-yanked version (including the last).
+Index reads are limited to 8 MiB per response and 256 KiB per record. It spaces
 updates at least two minutes apart within a run. It honors registry retry times
 for explicit upload rate limits. On a timeout or ambiguous upload failure,
 verify the version and checksum on crates.io before using `--start-at` with
-the first unpublished crate. A dry run performs no uploads or registry waits.
+the first unpublished crate. On resume, the helper also rebuilds and checks
+every skipped archive before attempting another upload. A dry run performs
+no uploads or registry waits.
 
 The publish helper intentionally does not rerun Kani by default. Kani belongs
 to the pre-tag stable release gate so a verifier failure does not happen after

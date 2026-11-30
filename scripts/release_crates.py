@@ -4,9 +4,11 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -457,39 +459,50 @@ def selected_steps(start_at: str, steps: tuple[str, ...]) -> tuple[str, ...]:
     return steps[index:]
 
 
-def wait_for_index(package: str, version: str, *, dry_run: bool) -> None:
-    print()
-    if dry_run:
-        print(
-            f"[dry-run] would wait for crates.io to index {package} {version} "
-            "before continuing"
-        )
-        return
-    transport.wait_index(package, version)
+def package_checksum(package: str, version: str, args: argparse.Namespace) -> str:
+    # Never use an archive left over from an earlier release attempt.
+    with tempfile.TemporaryDirectory(prefix="base64-ng-package-") as target:
+        command = ["cargo", "package", "--locked", "--registry", "crates-io",
+                   "--target-dir", target, "--no-verify", "-p", package]
+        if args.allow_dirty:
+            command.append("--allow-dirty")
+        run(command, dry_run=False)
+        with (Path(target) / "package" / f"{package}-{version}.crate").open("rb") as archive:
+            return hashlib.file_digest(archive, "sha256").hexdigest()
 
 
-def publish(package: str, args: argparse.Namespace) -> None:
+def publish_command(package: str, args: argparse.Namespace) -> list[str]:
     command = ["cargo", "publish", "--locked", "--registry", "crates-io", "-p", package]
     if args.allow_dirty:
         command.append("--allow-dirty")
     if args.no_verify:
         command.append("--no-verify")
-    print(f"+ {' '.join(command)}", flush=True)
-    if not args.dry_run:
-        transport.upload(command, ROOT, package, args.version)
+    return command
 
 
-def publish_sequence(args: argparse.Namespace, steps: tuple[str, ...], plan: dict) -> None:
+def publish_sequence(args: argparse.Namespace, steps: tuple[str, ...], plan: dict, *, prior=()) -> None:
+    for package in prior:
+        version = plan["crates"][package]["version"]
+        if args.dry_run:
+            print(f"[dry-run] would verify previously published {package} {version}")
+        else:
+            transport.wait_index(package, version, package_checksum(package, version, args))
     next_upload = 0.0
     for package in steps:
         if not args.skip_checks:
             publish_dry_run(package, args)
-        if not args.dry_run:
-            transport.delay(next_upload - time.monotonic(), "Publication pacing")
-        publish(package, args)
-        next_upload = time.monotonic() + transport.UPDATE_INTERVAL
         version = plan["crates"][package]["version"]
-        wait_for_index(package, version, dry_run=args.dry_run)
+        command = publish_command(package, args)
+        if args.dry_run:
+            print(f"+ {' '.join(command)}")
+            print(f"[dry-run] would verify the indexed checksum for {package} {version}")
+            continue
+        checksum = package_checksum(package, version, args)
+        transport.delay(next_upload - time.monotonic(), "Publication pacing")
+        print(f"+ {' '.join(command)}", flush=True)
+        transport.upload(command, ROOT, package, version, checksum)
+        next_upload = time.monotonic() + transport.UPDATE_INTERVAL
+        transport.wait_index(package, version, checksum)
 
 
 def main() -> int:
@@ -644,7 +657,7 @@ def main() -> int:
 
     run_preflight(args, steps)
 
-    publish_sequence(args, steps, plan)
+    publish_sequence(args, steps, plan, prior=planned_publish[:len(planned_publish) - len(steps)])
 
     print()
     if args.dry_run:
