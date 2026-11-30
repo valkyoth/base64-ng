@@ -12,6 +12,7 @@ from urllib.request import Request, urlopen
 
 
 UPDATE_INTERVAL = 120
+MAX_REGISTRY_WAIT = 600  # Per index confirmation or upload retry sequence.
 MAX_INDEX_BYTES = 8 * 1024 * 1024
 MAX_RECORD_BYTES = 256 * 1024  # Excludes the JSON-lines LF separator.
 
@@ -63,33 +64,53 @@ def matches_index(response, name, version, expected_checksum):
             found = True
 
 
-def indexed(name, version, expected_checksum):
+def remaining(deadline):
+    seconds = deadline - time.monotonic()
+    if seconds <= 0:
+        raise RuntimeError("registry wait budget exhausted; verify publication before resuming")
+    return seconds
+
+
+def retry_wait(deadline, seconds, reason):
+    # Never shorten a registry-mandated delay in order to fit our budget.
+    if math.ceil(seconds) >= remaining(deadline):
+        raise RuntimeError(f"{reason}: retry exceeds the registry wait budget")
+    delay(seconds, reason)
+    remaining(deadline)
+
+
+def indexed(name, version, expected_checksum, deadline):
     # All names in PUBLISH_ORDER are at least four ASCII characters.
     request = Request(f"https://index.crates.io/{name[:2]}/{name[2:4]}/{name}",
                       headers={"User-Agent": "base64-ng-release (github.com/valkyoth/base64-ng)"})
     for attempt in range(4):
         try:
-            with urlopen(request, timeout=20) as response:
-                return matches_index(response, name, version, expected_checksum)
+            with urlopen(request, timeout=min(20, remaining(deadline))) as response:
+                match = matches_index(response, name, version, expected_checksum)
+                remaining(deadline)
+                return match
         except HTTPError as exc:
             if exc.code == 404:
                 return False
             if exc.code != 429 or attempt == 3:
                 raise
-            delay(retry_delay(exc.headers.get("Retry-After"), 60), "Registry read limited")
+            retry_wait(deadline, retry_delay(exc.headers.get("Retry-After"), 60), "Registry read limited")
 
 
 def wait_index(name, version, expected_checksum):
+    deadline = time.monotonic() + MAX_REGISTRY_WAIT
     for attempt in range(31):
-        if indexed(name, version, expected_checksum):
+        if indexed(name, version, expected_checksum, deadline):
             return
         if attempt != 30:
-            delay(10, f"Waiting for {name} {version} in the index")
+            retry_wait(deadline, 10, f"Waiting for {name} {version} in the index")
     raise RuntimeError(f"{name} {version} not yet visible; verify the upload before resuming")
 
 
 def upload(command, root, name, version, expected_checksum):
+    deadline = time.monotonic() + MAX_REGISTRY_WAIT
     for attempt in range(4):
+        remaining(deadline)
         result = subprocess.run(command, cwd=root, text=True, stderr=subprocess.PIPE)
         print(result.stderr, end="", file=sys.stderr, flush=True)
         if result.returncode == 0:
@@ -104,6 +125,6 @@ def upload(command, root, name, version, expected_checksum):
         header = re.search(r"(?im)^\s*retry-after:[ \t]*([^\r\n]+)", err)
         body = re.search(r'(?i)try again after ([A-Za-z]{3}, [^"\n]+? GMT)', err)
         hint = header or body
-        delay(retry_delay(hint[1] if hint else None, UPDATE_INTERVAL), f"{name}: upload limited")
-        if indexed(name, version, expected_checksum):
+        retry_wait(deadline, retry_delay(hint[1] if hint else None, UPDATE_INTERVAL), f"{name}: upload limited")
+        if indexed(name, version, expected_checksum, deadline):
             raise RuntimeError(f"{name} {version} is already visible; verify before resuming")

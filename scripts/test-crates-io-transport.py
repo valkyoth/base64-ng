@@ -64,7 +64,7 @@ class TransportTests(unittest.TestCase):
         with patch.object(tx, "urlopen", side_effect=HTTPError("", 429, "", {}, None)) as read, \
                 patch.object(tx, "delay") as delay:
             with self.assertRaises(HTTPError):
-                tx.indexed("base64-ng", "2.1.2", DIGEST)
+                tx.indexed("base64-ng", "2.1.2", DIGEST, tx.time.monotonic() + tx.MAX_REGISTRY_WAIT)
             self.assertEqual((read.call_count, delay.call_count), (4, 3))
 
     def test_wait_for_exact_live_version(self):
@@ -79,6 +79,43 @@ class TransportTests(unittest.TestCase):
         for invalid in [new.replace(b"false", b"true"), new.replace(b"base64-ng", b"other")]:
             with patch.object(tx, "urlopen", return_value=io.BytesIO(invalid)), self.assertRaises(ValueError):
                 tx.wait_index("base64-ng", "2.1.2", DIGEST)
+
+    def test_index_polls_and_nested_limits_share_one_clock(self):
+        now = [0]
+        def sleep(seconds):
+            now[0] += seconds
+        limited = HTTPError("", 429, "", {"Retry-After": "300"}, None)
+        with patch.object(tx.time, "monotonic", side_effect=lambda: now[0]), \
+                patch.object(tx.time, "sleep", side_effect=sleep) as waits, \
+                patch.object(tx, "urlopen", side_effect=[limited, io.BytesIO(), limited]) as requests:
+            with self.assertRaisesRegex(RuntimeError, "wait budget"):
+                tx.wait_index("base64-ng", "2.1.2", DIGEST)
+        self.assertEqual([c.args[0] for c in waits.call_args_list], [300, 10])
+        self.assertEqual(requests.call_count, 3)
+
+    def test_upload_and_index_recheck_share_retry_budget(self):
+        limited = Mock(returncode=1, stderr=LIMIT.replace("180", "595"))
+        with patch.object(tx.time, "monotonic", side_effect=[0, 0, 0, 595, 595, 596]), \
+                patch.object(tx.time, "sleep") as waits, patch.object(tx.subprocess, "run", return_value=limited) as upload, \
+                patch.object(tx, "urlopen", side_effect=HTTPError("", 429, "", {}, None)) as read:
+            with self.assertRaisesRegex(RuntimeError, "wait budget"):
+                tx.upload([], ".", "base64-ng", "2.1.2", DIGEST)
+        waits.assert_called_once_with(595)
+        self.assertEqual(read.call_args.kwargs["timeout"], 5)
+        self.assertEqual(upload.call_count, 1)
+
+    def test_deadline_exhaustion_never_schedules_another_attempt(self):
+        digest_args = ("base64-ng", "2.1.2", DIGEST)
+        with patch.object(tx.time, "monotonic", return_value=500), patch.object(tx.time, "sleep") as sleep:
+            with self.assertRaisesRegex(RuntimeError, "wait budget"):
+                tx.retry_wait(600, 99.1, "read limited")
+            sleep.assert_not_called()
+        with patch.object(tx.time, "monotonic", side_effect=[0, 0, 1, 601]), \
+                patch.object(tx.time, "sleep") as sleep, patch.object(tx, "urlopen", return_value=io.BytesIO()) as read:
+            with self.assertRaisesRegex(RuntimeError, "wait budget"):
+                tx.wait_index(*digest_args)
+            self.assertEqual(read.call_count, 1)
+            sleep.assert_not_called()
 
     def test_exact_record_and_total_limits(self):
         body = record(vers="2.1.1") + record()
