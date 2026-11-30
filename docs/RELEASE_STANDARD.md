@@ -1,9 +1,8 @@
 # Standard Release Closeout
 
 This is the default maintainer process. The executable closeout supports the
-synchronized 2.1.0 family and the reviewed 2.1.1 selective maintenance patch.
-The synchronized 2.1.2 candidate is being prepared for review. The previous
-patch approval and its example tag below do not apply to 2.1.2.
+synchronized 2.1.0 family, the 2.1.1 selective patch and the synchronized
+2.1.2 maintenance patch. Review and final evidence are specific to each candidate.
 The older detailed campaign gates remain available for explicitly requested
 high-assurance work. Neither process is a military or whole-program certification.
 
@@ -85,6 +84,22 @@ The patch index retains no historical campaign claims. No repeat of the old
 one-hour fuzz or native performance campaigns is required by this closeout;
 it does not claim those properties were verified on the new binaries.
 
+### 2.1.2 Maintenance Patch
+
+The baseline is `dddd238a27b5c802bc387f4acaa26e8ed146a9ad`, including
+the reviewed crate-publisher fixes. Only the standard finalizer, patch rules,
+their regression tests and this document may differ. The 2.1.1 CI exception
+does not apply. Changes to package, compiler, publisher or workflow inputs
+require reassessment.
+
+Use the maintenance checklist above, including `compiler-and-dependency-validation`,
+with fresh records for **all 13 Rust crates** and the npm loader at **2.1.2**.
+The required full-release CI run has **39 successful jobs**, including Rust
+1.100.1 and the four release-only jobs. Collect the SBOMs, reproducibility
+pairs, npm provenance and external review for the final commit, not for the
+baseline. The reviewer may reference the baseline pentest and review the
+closeout delta. Do not copy previous campaign packets or sign a baseline index.
+
 ## Prepare The Collection
 
 Use a private `0700` `target/release-evidence` directory in the candidate checkout.
@@ -119,8 +134,9 @@ change-impact rationale, and the three checks after completing the actual review
 - `security-review`: the attached review covers the exact candidate.
 - `artifact-inspection`: package contents, all-family build results, npm install
   smoke, provenance, SBOMs, reproducibility and authenticated CI were inspected.
-- `retained-campaigns`: the listed changes do not invalidate the accepted scopes;
-  exclusions and accepted performance limitations remain documented.
+- For 2.1.0, `retained-campaigns`: the listed changes do not invalidate the accepted
+  scopes. For 2.1.1 and 2.1.2 use `compiler-and-dependency-validation` instead;
+  no historical campaign claims are retained.
 
 The external `candidate/security-review.md` must contain singleton fields:
 
@@ -165,7 +181,7 @@ release shell and use that same shell for the commands below. Verify that the
 index and release plan match the intended tag **before** using the evidence key:
 
 ```sh
-release_tag="v2.1.1"
+release_tag="v2.1.2"
 sh scripts/finalize-release-evidence.sh --standard --verify --tag "$release_tag"
 ```
 

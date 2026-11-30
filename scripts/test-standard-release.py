@@ -402,18 +402,58 @@ class SourceTests(unittest.TestCase):
                 self.assess()
 
 
+    def test_synchronized_patch_scope(self):
+        doc = "docs/RELEASE_STANDARD.md"
+        self.write(doc, "original")
+        self.write("release-crates.toml", '[release]\nversion="2.1.2"\npolicy="synced-family"')
+        anchor = self.commit()
+        self.write(doc, "closeout changes")
+        self.commit()
+        with patch.object(standard.standard_patch, "SYNC_REVIEWED", anchor):
+            policy, impact = self.assess()
+            self.assertIsNone(policy)
+            self.assertEqual(impact, {"paths": [doc], "baseline": {
+                "commit": anchor, "tree": self.git("rev-parse", anchor + "^{tree}")}})
+            (self.root / doc).unlink()
+            self.commit()
+            with self.assertRaisesRegex(ValueError, "removed or mode"):
+                self.assess()
+            self.git("revert", "--no-edit", "--no-gpg-sign", "HEAD")
+            for path in ("scripts/crates_io_transport.py", "scripts/release_crates.py",
+                         "release-crates.toml", ".github/workflows/ci.yml",
+                         "Cargo.lock", "rust-toolchain.toml", "src/lib.rs"):
+                with self.subTest(path=path):
+                    if path == "release-crates.toml":
+                        self.write(path, (self.root / path).read_text() + "\n# edit")
+                    else:
+                        self.write(path, "changed")
+                    self.commit()
+                    with self.assertRaisesRegex(ValueError, "maintenance scope"):
+                        self.assess()
+                    self.git("revert", "--no-edit", "--no-gpg-sign", "HEAD")
+            self.write("release-crates.toml", '[release]\nversion="2.1.2"\npolicy="selective-patch"')
+            self.commit()
+            with self.assertRaisesRegex(ValueError, "unsupported standard release"):
+                self.assess()
+
+
 class PatchTests(unittest.TestCase):
-    def setUp(self):
-        self.f = fixtures.IndexTests()
-        self.addCleanup(self.f.doCleanups)
-        self.f.setUp()
-        self.root, self.evidence = self.f.root, self.f.evidence
-        (self.root / "release-crates.toml").write_text(
+    version = "2.1.1"
+
+    def fixture_plan(self):
+        return (
             '[release]\nversion="2.1.1"\npolicy="selective-patch"\n'
             '[npm]\nname="@valkyoth/base64-ng-wasm-loader"\nversion="2.1.1"\npublish=true\n'
             '[crates.base64-ng]\nversion="2.1.1"\npublish=true\n'
             '[crates.base64-ng-bytes]\nversion="2.1.1"\npublish=true\n'
             '[crates.base64-ng-imap]\nversion="2.1.0"\npublish=false\n')
+
+    def setUp(self):
+        self.f = fixtures.IndexTests()
+        self.addCleanup(self.f.doCleanups)
+        self.f.setUp()
+        self.root, self.evidence = self.f.root, self.f.evidence
+        (self.root / "release-crates.toml").write_text(self.fixture_plan())
         self.plan = standard.standard_patch.plan(self.root)
         shutil.rmtree(self.evidence / "scoped")
         shutil.rmtree(self.evidence / "candidate/rust")
@@ -421,20 +461,20 @@ class PatchTests(unittest.TestCase):
         packages = {}
         for name, entry in self.plan["crates"].items():
             if entry["publish"]:
-                archive = f"candidate/rust/{name}-2.1.1.crate"
+                archive = f"candidate/rust/{name}-{self.version}.crate"
                 files = f"candidate/rust/{name}-files.txt"
-                packages[name] = dict(version="2.1.1", archive=archive, inventory=files)
+                packages[name] = dict(version=self.version, archive=archive, inventory=files)
                 self.f.write(archive, b"package")
                 self.f.write(files, b"Cargo.toml\n")
         self.f.report(standard.metadata.RUST, packages=packages)
-        self.f.report(standard.metadata.NPM, package=self.plan["npm"]["name"], version="2.1.1")
+        self.f.report(standard.metadata.NPM, package=self.plan["npm"]["name"], version=self.version)
         provenance = "candidate/npm/PROVENANCE.json"
-        self.f.json(provenance, dict(json.loads((self.evidence / provenance).read_bytes()), version="2.1.1"))
+        self.f.json(provenance, dict(json.loads((self.evidence / provenance).read_bytes()), version=self.version))
         ci = json.loads((self.evidence / standard.metadata.CI).read_bytes())
         ci["jobs"] = [dict(name=name, status="completed", conclusion="success")
-                      for name in standard.standard_patch.ci_jobs()]
+                      for name in standard.standard_patch.ci_jobs(self.plan["release"])]
         self.f.json(standard.metadata.CI, ci)
-        self.impact = {"baseline": {"commit": standard.standard_patch.REVIEWED, "tree": "c" * 40},
+        self.impact = {"baseline": {"commit": "d" * 40, "tree": "c" * 40},
                        "paths": ["scripts/standard_release.py"]}
         scope = patch.object(standard.standard_patch, "impact", return_value=self.impact)
         scope.start()
@@ -486,6 +526,35 @@ class PatchTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.run_mode("check")
                 self.f.write(path, original)
+
+
+class SynchronizedPatchTests(PatchTests):
+    version = "2.1.2"
+
+    def fixture_plan(self):
+        companions = "bytes derive imap mime multibase openpgp password pem sanitization serde subtle tokio".split()
+        names = ["base64-ng", *("base64-ng-" + name for name in companions)]
+        return ('[release]\nversion="2.1.2"\npolicy="synced-family"\n'
+                '[npm]\nname="@valkyoth/base64-ng-wasm-loader"\nversion="2.1.2"\npublish=true\n'
+                + "".join(f'[crates.{name}]\nversion="2.1.2"\npublish=true\n' for name in names))
+
+    def test_older_ci_and_partial_family_rejected(self):
+        self.approve_fixture()
+        ci_file = self.evidence / standard.metadata.CI
+        original = ci_file.read_bytes()
+        ci = json.loads(original)
+        self.assertEqual(len(ci["jobs"]), 39)
+        ci["jobs"] = [job for job in ci["jobs"] if job["name"] != "Rust compatibility (1.100.1)"]
+        self.assertEqual(len(ci["jobs"]), 38)
+        self.f.json(standard.metadata.CI, ci)
+        with self.assertRaisesRegex(ValueError, "complete job inventory"):
+            self.run_mode("check")
+        ci_file.write_bytes(original)
+        (self.root / "release-crates.toml").write_text(
+            self.fixture_plan().replace('[crates.base64-ng-imap]\nversion="2.1.2"\npublish=true',
+                                        '[crates.base64-ng-imap]\nversion="2.1.2"\npublish=false'))
+        with self.assertRaisesRegex(ValueError, "synchronized maintenance family"):
+            self.run_mode("check")
 
 
 if __name__ == "__main__":
