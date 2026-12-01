@@ -676,8 +676,11 @@ def main() -> int:
     if npm["publish"]:
         print(
             f"Publish {npm['name']}@{npm['version']} separately from the same "
-            "signed Rust release tag:"
+            "signed Rust release tag. Choose one:"
         )
+        print("From your desktop (without npm CI provenance):")
+        print("  scripts/release_wasm_loader.sh publish-desktop")
+        print("From CI configured for npm provenance:")
         print("  scripts/release_wasm_loader.sh publish")
     else:
         print(
