@@ -107,34 +107,13 @@ struct HealthCell {
 }
 
 #[cfg(all(feature = "simd", target_has_atomic = "ptr"))]
-struct KatTransitionGuard<'a> {
-    cell: &'a HealthCell,
-    armed: bool,
-}
-
-#[cfg(all(feature = "simd", target_has_atomic = "ptr"))]
-impl<'a> KatTransitionGuard<'a> {
-    const fn new(cell: &'a HealthCell) -> Self {
-        Self { cell, armed: true }
-    }
-
-    fn complete(mut self, passed: bool) -> bool {
-        if passed {
-            self.cell.state.store(HEALTHY, Ordering::Release);
-            bump_generation(&self.cell.generation);
-        } else {
-            self.cell.quarantine(BackendFault::SelfTestFailed);
-        }
-        self.armed = false;
-        passed
-    }
-}
+struct KatTransitionGuard<'a>(Option<&'a HealthCell>);
 
 #[cfg(all(feature = "simd", target_has_atomic = "ptr"))]
 impl Drop for KatTransitionGuard<'_> {
     fn drop(&mut self) {
-        if self.armed {
-            self.cell.quarantine(BackendFault::SelfTestFailed);
+        if let Some(cell) = self.0 {
+            cell.quarantine(BackendFault::SelfTestFailed);
         }
     }
 }
@@ -187,9 +166,20 @@ impl HealthCell {
                         self.quarantine(BackendFault::ImpossibleState);
                         return false;
                     };
-                    let transition = KatTransitionGuard::new(self);
-                    let passed = run_catching_panics(initializer);
-                    return transition.complete(passed);
+                    let mut guard = KatTransitionGuard(Some(self));
+                    if !run_catching_panics(initializer) {
+                        return false; // Drop quarantines both failures and unwinds.
+                    }
+                    guard.0 = None;
+                    if self
+                        .state
+                        .compare_exchange(TESTING, HEALTHY, Ordering::AcqRel, Ordering::Acquire)
+                        .is_err()
+                    {
+                        return false; // A quarantine during the self-test wins.
+                    }
+                    bump_generation(&self.generation);
+                    return true;
                 }
                 _ => {
                     self.quarantine(BackendFault::ImpossibleState);

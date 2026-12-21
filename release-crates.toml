@@ -6,16 +6,16 @@ policy = "synced-family"
 name = "@valkyoth/base64-ng-wasm-loader"
 previous_version = "2.1.2"
 version = "2.1.3"
-change = "metadata"
+change = "code"
 publish = true
-reason = "Synchronize the loader version and artifact provenance with the core release."
+reason = "Rebuild the SIMD artifact and synchronize its loader digest and provenance."
 
 [crates."base64-ng"]
 previous_version = "2.1.2"
 version = "2.1.3"
 change = "code"
 publish = true
-reason = "Preserve inactive lanes during masked RVV encoding."
+reason = "Correct masked RVV encoding, NEON gating, health transitions and secret in-place cleanup."
 
 [crates."base64-ng-sanitization"]
 previous_version = "2.1.2"
@@ -62,23 +62,23 @@ reason = "Synchronize the core dependency and package version."
 [crates."base64-ng-openpgp"]
 previous_version = "2.1.2"
 version = "2.1.3"
-change = "dependency"
+change = "code"
 publish = true
-reason = "Synchronize the core dependency and package version."
+reason = "Wipe retired armor buffers and mask the CRC-24 polynomial update."
 
 [crates."base64-ng-pem"]
 previous_version = "2.1.2"
 version = "2.1.3"
-change = "dependency"
+change = "code"
 publish = true
-reason = "Synchronize the core dependency and package version."
+reason = "Wipe retired parser buffers when growing the encoded body."
 
 [crates."base64-ng-serde"]
 previous_version = "2.1.2"
 version = "2.1.3"
-change = "dependency"
+change = "code"
 publish = true
-reason = "Synchronize the core dependency and package version."
+reason = "Use wiping storage for human-readable secret serialization."
 
 [crates."base64-ng-bytes"]
 previous_version = "2.1.2"

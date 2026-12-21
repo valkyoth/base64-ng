@@ -248,6 +248,27 @@ macro_rules! assert_modes {
 }
 
 #[test]
+fn large_secret_fields_deliver_only_encoded_text_in_both_modes() {
+    let secret = base64_ng::secret::SecretArray::from_array([0xff; 256], 256).unwrap();
+    let text = "_".repeat(341) + "w";
+    for human_readable in [true, false] {
+        let token = base64_ng_serde::secret::url_safe_no_pad::serialize(
+            &secret,
+            ProbeSerializer {
+                human_readable,
+                panic_on_value: false,
+            },
+        )
+        .unwrap();
+        if human_readable {
+            assert_eq!(token, Token::String(text.clone()));
+        } else {
+            assert_eq!(token, Token::Bytes(text.as_bytes().to_vec()));
+        }
+    }
+}
+
+#[test]
 fn secret_serialization_resumes_serializer_panics_through_the_cleanup_guard() {
     let secret = base64_ng::secret::SecretArray::from_array(*b"secret00", 6).unwrap();
 

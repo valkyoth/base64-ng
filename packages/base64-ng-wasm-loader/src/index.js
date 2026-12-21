@@ -46,7 +46,7 @@ const HARD_MAX_MEMORY_PAGES = 128;
 const MAX_ARTIFACT_BYTES = 1024 * 1024;
 const ARTIFACT_SHA256 = Object.freeze({
   scalar: "8dc2e91b83dcc5413e8072b4e0bc539024b8e3b5d92ec00dd473996b95c2673a",
-  simd128: "cda411138e76af5388fe8324b363b2d82fa885d99996055625eb2ded1b14cc42",
+  simd128: "ee2a878ebcaef0f2267e54bed8dba0654aa07ada997c62b5f66b9dc9144f3637",
 });
 
 export const Codecs = Object.freeze({

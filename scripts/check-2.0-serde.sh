@@ -29,6 +29,7 @@ for required in \
     'decode_to_vec_with_limit' \
     'SecretArrayFrame::<CAP>::new' \
     'serialize_secret_codec' \
+    'encode_secret_vec(&SecretInput::new(bytes))' \
     'SecretInputVisitor' \
     'WipingOwnedInput::new' \
     'clear_bytes(self.bytes)' \

@@ -69,7 +69,8 @@ impl<S: Codec> Base64<S> {
     /// post-preflight input, valid or invalid, receives the same number of
     /// alphabet scans for its public length. Invalid input leaves `buffer`
     /// unchanged and wipes all staging. Success copies the staged plaintext
-    /// into `buffer` only after the result gate, then wipes all staging.
+    /// into `buffer` only after the result gate, wipes the remaining encoded
+    /// prefix and all staging, and leaves bytes beyond `input_len` unchanged.
     ///
     /// The complete `buffer` and `private_staging` byte ranges must be
     /// disjoint. Unsafe callers must validate raw ranges before constructing
@@ -138,6 +139,7 @@ fn decode_in_place_staged_inner<S: Codec>(
     }
 
     buffer[..outcome.written].copy_from_slice(staging_guard.prefix(outcome.written));
+    crate::wipe_tail(&mut buffer[..input_len], outcome.written);
     Ok(outcome.written)
 }
 

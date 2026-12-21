@@ -131,7 +131,7 @@ where
 
 #[cfg(any(target_arch = "aarch64", target_arch = "arm"))]
 pub(crate) fn neon_available() -> bool {
-    cfg!(target_arch = "aarch64") || cfg!(target_feature = "neon")
+    cfg!(target_feature = "neon")
 }
 
 #[cfg(all(
@@ -201,9 +201,8 @@ pub(crate) mod ordinary;
 /// # Safety
 ///
 /// The caller must execute this function only when NEON is available on the
-/// current CPU. NEON is mandatory on `aarch64`; `arm` builds must enable the
-/// `neon` target feature. The input and output sizes are fixed by their array
-/// types.
+/// current CPU. Automatic admission requires the `neon` target feature.
+/// The input and output sizes are fixed by their array types.
 #[cfg(all(
     test,
     any(

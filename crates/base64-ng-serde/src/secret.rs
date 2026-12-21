@@ -6,8 +6,9 @@
 //! is returned in wiping, non-Clone [`base64_ng::secret::SecretArray`] storage.
 //! Errors are opaque and never include rejected bytes or positions.
 //!
-//! Serialization explicitly exposes secret bytes to the serializer as Base64
-//! text. Use `deserialize_with` instead of `with` when a field must never be
+//! Serialization uses the secret encoder and a wiping temporary, then exposes
+//! Base64 text to the serializer. The serializer's timing and copies are outside
+//! that boundary. Use `deserialize_with` instead of `with` when a field must never be
 //! serializable.
 
 use base64_ng::{

@@ -13,34 +13,8 @@ const BEGIN_PREFIX: &[u8] = b"-----BEGIN ";
 const END_PREFIX: &[u8] = b"-----END ";
 const BOUNDARY_SUFFIX: &[u8] = b"-----";
 
-#[derive(Default)]
-pub(crate) struct WipingBytes(Vec<u8>);
-
-impl WipingBytes {
-    #[cfg(feature = "secrets")]
-    pub fn into_vec(mut self) -> Vec<u8> {
-        core::mem::take(&mut self.0)
-    }
-}
-
-impl core::ops::Deref for WipingBytes {
-    type Target = Vec<u8>;
-    fn deref(&self) -> &Self::Target {
-        &self.0
-    }
-}
-
-impl core::ops::DerefMut for WipingBytes {
-    fn deref_mut(&mut self) -> &mut Self::Target {
-        &mut self.0
-    }
-}
-
-impl Drop for WipingBytes {
-    fn drop(&mut self) {
-        base64_ng::secure_wipe(&mut self.0);
-    }
-}
+mod body;
+use body::WipingBytes;
 
 #[derive(Clone, Copy)]
 pub(crate) enum RawChecksum {
@@ -370,8 +344,6 @@ fn compact_body_line(
             line.start,
         ));
     }
-    body.try_reserve(symbols)
-        .map_err(|_| OpenPgpError::new(OpenPgpErrorKind::AllocationFailed))?;
     for byte in line.bytes.iter().copied() {
         if byte.is_ascii_whitespace() {
             continue;
@@ -381,7 +353,8 @@ fn compact_body_line(
         {
             return Err(OpenPgpError::at(OpenPgpErrorKind::InvalidBody, line.start));
         }
-        body.push(byte);
+        body.try_push(byte)
+            .map_err(|_| OpenPgpError::new(OpenPgpErrorKind::AllocationFailed))?;
     }
     Ok(())
 }

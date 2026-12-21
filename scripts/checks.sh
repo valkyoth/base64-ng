@@ -402,7 +402,7 @@ echo "checks: RustSec advisories"
 cargo audit
 
 echo "checks: license inventory"
-cargo license --json >/tmp/base64-ng-cargo-license.json
-test -s /tmp/base64-ng-cargo-license.json
+license_json="$(cargo license --json)"
+test -n "$license_json"
 
 echo "checks: ok"

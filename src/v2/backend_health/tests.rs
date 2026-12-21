@@ -58,6 +58,23 @@ fn forced_direct_backends_pass_known_answers_when_available() {
     }
 }
 
+#[cfg(all(feature = "simd", target_has_atomic = "ptr"))]
+#[test]
+fn quarantine_during_successful_self_test_wins() {
+    let cell = HealthCell::new();
+    let mut quarantined = None;
+    assert!(!cell.ensure_with(|| {
+        cell.quarantine(BackendFault::OutputMismatch);
+        quarantined = Some(cell.snapshot(OperationKind::Encode, Backend::Avx2));
+        true
+    }));
+    assert_eq!(
+        Some(cell.snapshot(OperationKind::Encode, Backend::Avx2)),
+        quarantined
+    );
+    assert!(!cell.ensure_with(|| true));
+}
+
 #[cfg(feature = "simd")]
 #[test]
 fn explicit_initialization_accounts_for_every_operation_pair() {

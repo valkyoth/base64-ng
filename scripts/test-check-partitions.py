@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+import tomllib
 import unittest
 
 
@@ -24,14 +25,11 @@ def dispatch(args, fail="", source=None):
         source = (ROOT / "scripts/checks.sh").read_text()
     with tempfile.TemporaryDirectory(prefix="base64-check-partitions-") as directory:
         work = Path(directory)
-        # Keep even the license output of the real dispatcher inside the fixture.
-        source = source.replace("/tmp/base64-ng-cargo-license.json",
-                                str(work / "license.json"))
         script = work / "checks.sh"
         script.write_text(source)
         stub = '''#!/bin/sh
 printf '%s\\n' "$0 $*" >> "$CHECK_LOG"
-if [ "$0" = "$FAIL_COMMAND" ]; then exit 17; fi
+if [ -n "$FAIL_COMMAND" ] && { [ "$0" = "$FAIL_COMMAND" ] || [ "$*" = "$FAIL_COMMAND" ]; }; then exit 17; fi
 printf '{}\\n'
 '''
         for name in set(re.findall(r"scripts/[\w.-]+\.(?:sh|py)", source)) | {
@@ -51,6 +49,34 @@ printf '{}\\n'
 
 
 class PartitionTests(unittest.TestCase):
+    def test_license_inventory_requires_output_and_success_without_shared_file(self):
+        source = (ROOT / "scripts/checks.sh").read_text()
+        self.assertNotIn("/tmp/", source)
+        failed, calls = dispatch(["--core"], "license --json")
+        self.assertEqual(failed.returncode, 17)
+        self.assertEqual(calls[-1], "cargo license --json")
+        empty, _ = dispatch(["--core"], source=source.replace("cargo license --json", "true"))
+        self.assertNotEqual(empty.returncode, 0)
+
+    def test_scheduled_audits_cover_all_tracked_locks_and_use_default_caches(self):
+        source = (ROOT / "scripts/check_scheduled_advisories.sh").read_text()
+        result, calls = dispatch([], source=source)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        tracked = subprocess.check_output(
+            ["git", "ls-files", "*Cargo.lock", "*deny.toml"], cwd=ROOT, text=True
+        ).splitlines()
+        locks = [p for p in tracked if p.endswith("Cargo.lock")]
+        self.assertIn("Cargo.lock", locks)
+        self.assertCountEqual([c for c in calls if c.startswith("cargo audit")],
+                              ["cargo audit --file " + p for p in locks])
+        self.assertNotIn("path", tomllib.loads((ROOT / ".cargo/audit.toml").read_text())["database"])
+        for path in (p for p in tracked if p.endswith("deny.toml")):
+            config = tomllib.loads((ROOT / path).read_text())
+            self.assertNotIn("db-path", config["advisories"])
+            self.assertTrue(any(c.endswith("--config " + path) for c in calls), path)
+        failed, _ = dispatch([], "audit --file perf/public-api/Cargo.lock", source)
+        self.assertEqual(failed.returncode, 17)
+
     def test_partitions_cover_every_default_command_without_overlap(self):
         full, full_calls = dispatch([])
         core, core_calls = dispatch(["--core"])

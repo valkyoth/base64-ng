@@ -30,7 +30,6 @@ wildcards = "deny"
 highlight = "all"
 
 [advisories]
-db-path = "/tmp/base64-ng-dudect-cargo-deny-advisory-dbs"
 yanked = "deny"
 unmaintained = "workspace"
 unsound = "workspace"

@@ -107,6 +107,7 @@ fn exercise_valid<S: super::Codec>(codec: &super::Base64<S>, plain: &[u8]) {
         .decode_in_place_staged(&mut encoded, encoded_len, &mut staging)
         .unwrap();
     assert_eq!(&encoded[..written], plain);
+    assert!(encoded[written..encoded_len].iter().all(|&byte| byte == 0));
     assert_eq!(&encoded[encoded_len..], &original[encoded_len..]);
     assert!(staging.iter().all(|byte| *byte == 0));
 }

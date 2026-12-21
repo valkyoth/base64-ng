@@ -69,12 +69,16 @@ dependency graph through this tooling.
   Base64 module and the system OpenSSL command are test-time interoperability
   references, not package dependencies; final source and implementation pins
   belong to Commit 49.
-- `base64-ng-openpgp` is a dependency-minimal protocol companion. Its only
-  runtime dependency is the matching `base64-ng` package. GnuPG and Sequoia
+- The OpenPGP and PEM companions depend only on `base64-ng` by default.
+  Their `secrets` feature also pins `sanitization = "=2.2.1"` with defaults
+  disabled, using its safe byte-slice wipe before releasing parser allocations.
+  This adds no transitive runtime crates, works with `no_std` and `alloc`,
+  and retains MSRV 1.90. The same owner and checksum review applies as for
+  the sanitization companion. The core dependency policy is unchanged.
+- For `base64-ng-openpgp`, GnuPG and Sequoia
   `sq` are test-time interoperability references, while the locked RFC 9580
   source and errata remain repository evidence; none are package dependencies.
-- `base64-ng-pem` is a dependency-minimal protocol companion. Its only
-  runtime dependency is the matching `base64-ng` package. Python `ssl` and
+- For `base64-ng-pem`, Python `ssl` and
   the system OpenSSL command are test-time RFC 7468 interoperability
   references and are not package dependencies.
 - Fuzz, performance, and dudect-style timing harness dependencies are isolated
@@ -192,7 +196,9 @@ At minimum, evidence must include:
 - `cargo deny check`.
 - `cargo audit`.
 - `scripts/check_scheduled_advisories.sh` through the daily and manually
-  dispatchable security-audit workflow.
+  dispatchable security-audit workflow. It audits every tracked Rust lockfile
+  and runs cargo-deny for all six policy files. Both tools use their default
+  per-user databases; use a private Cargo home on shared machines.
 - `cargo license --json`.
 - Updated release notes and migration/security documentation when the public
   API or threat model changes.

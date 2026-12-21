@@ -4,6 +4,12 @@
 
 - Fix RVV encoding on implementations that overwrite masked-off lanes under
   mask-agnostic policy (thanks to @carlosqwqqwq, PR #50).
+- Wipe retired PEM and OpenPGP buffers, use secret storage for Serde
+  encoding, and clear the consumed input tail after secret in-place decode.
+- Keep provider health unchanged on ordinary capacity rejection, preserve
+  quarantine during self-tests, and support AArch64 builds without NEON.
+- Remove the data-dependent CRC-24 polynomial branch, rebuild SIMD WASM,
+  and check all maintained lockfiles in scheduled advisory scans.
 - Refresh locked dependencies and CI tools. Keep Rust 1.100.1 and MSRV 1.90.
 - Synchronize all 13 crates and the npm WASM loader at 2.1.3.
 

@@ -1,7 +1,10 @@
 #![cfg(feature = "alloc")]
 
+#[cfg(not(feature = "std"))]
+extern crate std;
 use super::*;
 use crate::{STRICT_STANDARD_PADDED, secret::SecretInput};
+use alloc::format;
 
 fn limits() -> ProviderLimits {
     ProviderLimits {
@@ -107,6 +110,65 @@ fn provider_budget_is_reserved_before_plaintext_storage() {
         ProtectionError::ProtectionResourceExhausted(ResourceKind::Identities),
     );
     first.try_close().unwrap();
+}
+
+#[test]
+fn rejected_reservations_preserve_live_allocations_and_allow_retry() {
+    for (resource, requested) in [
+        (ResourceKind::LogicalBytes, 257),
+        (ResourceKind::EffectivePages, 129),
+        (ResourceKind::RegistryEntries, 6),
+        (ResourceKind::Identities, 6),
+    ] {
+        let mut budget = limits();
+        match resource {
+            ResourceKind::EffectivePages => budget.max_effective_pages = 2,
+            ResourceKind::RegistryEntries => budget.max_registry_entries = 1,
+            ResourceKind::Identities => budget.max_identities = 1,
+            _ => {}
+        }
+        let context = AssuranceContext::new();
+        let token = context.best_effort_token();
+        let provider = BestEffortProvider::<4>::new(budget).unwrap();
+        let live = ProtectedSecret::try_new(&provider, &token, 6).unwrap();
+        let before = provider.report();
+        assert_eq!(
+            ProtectedSecret::try_new(&provider, &token, requested).unwrap_err(),
+            ProtectionError::ProtectionResourceExhausted(resource)
+        );
+        assert_eq!(provider.report(), before);
+        let decoded = STRICT_STANDARD_PADDED
+            .decode_assured(&token, live, &SecretInput::new(b"c2VjcmV0"))
+            .unwrap();
+        assert_eq!(decoded.expose_secret().as_bytes(), b"secret");
+        decoded.try_close().unwrap();
+        ProtectedSecret::try_new(&provider, &token, 6)
+            .unwrap()
+            .try_close()
+            .unwrap();
+    }
+}
+
+#[test]
+fn retired_slot_rejection_preserves_provider_health() {
+    let context = AssuranceContext::new();
+    let token = context.best_effort_token();
+    let provider = BestEffortProvider::<4>::new(limits()).unwrap();
+    let live = ProtectedSecret::try_new(&provider, &token, 6).unwrap();
+    for index in 1..4 {
+        provider.retire_slot_for_test(index);
+    }
+    let before = provider.report();
+    assert_eq!(
+        ProtectedSecret::try_new(&provider, &token, 1).unwrap_err(),
+        ProtectionError::ProtectionResourceExhausted(ResourceKind::RegistryEntries)
+    );
+    assert_eq!(provider.report(), before);
+    live.try_close().unwrap();
+    ProtectedSecret::try_new(&provider, &token, 1)
+        .unwrap()
+        .try_close()
+        .unwrap();
 }
 
 #[test]

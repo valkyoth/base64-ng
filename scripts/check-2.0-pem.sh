@@ -80,21 +80,7 @@ then
     exit 1
 fi
 
-python3 - <<'PY'
-import json
-import subprocess
-
-metadata = json.loads(subprocess.check_output([
-    "cargo", "metadata", "--format-version", "1", "--no-deps"
-]))
-package = next(item for item in metadata["packages"] if item["name"] == "base64-ng-pem")
-runtime = sorted(
-    dependency["name"] for dependency in package["dependencies"]
-    if dependency.get("kind") in (None, "normal")
-)
-if runtime != ["base64-ng"]:
-    raise SystemExit(f"2.0 PEM: unexpected runtime dependencies: {runtime}")
-PY
+python3 scripts/check-companion-features.py --audit-only
 
 package_list="$(mktemp)"
 trap 'rm -f "$package_list"' EXIT HUP INT TERM

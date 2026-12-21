@@ -22,6 +22,13 @@ if [ "$mode" = --qemu ]; then
     echo "NEON validation: QEMU functional evidence only, not native hardware"
 fi
 
+# Compile through code generation: cargo check alone misses unsupported assembly.
+soft=aarch64-unknown-none-softfloat
+if ! rustup target list --installed --toolchain "$active" | grep -Fxq "$soft"; then
+    rustup target add --toolchain "$active" "$soft"
+fi
+cargo +"$active" build --locked --target "$soft" --no-default-features --features simd --lib
+
 for compiler in "$active" 1.90.0; do
     if ! rustup run "$compiler" rustc --version >/dev/null 2>&1; then
         rustup toolchain install "$compiler" --profile minimal --component clippy

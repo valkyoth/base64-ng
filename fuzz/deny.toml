@@ -39,7 +39,6 @@ wildcards = "deny"
 highlight = "all"
 
 [advisories]
-db-path = "/tmp/base64-ng-fuzz-cargo-deny-advisory-dbs"
 yanked = "deny"
 unmaintained = "workspace"
 unsound = "workspace"

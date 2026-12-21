@@ -34,6 +34,15 @@ def audit():
         required = {"bytes": ["alloc"], "tokio": ["alloc", "std"],
                     "pem": ["alloc"], "openpgp": ["alloc"]}.get(name, [])
         assert data["dependencies"]["base64-ng"].get("features", []) == required, name
+        if name in ("pem", "openpgp"):
+            wipe = {"version": "=2.2.1", "default-features": False, "optional": True}
+            if (set(data["dependencies"]) != {"base64-ng", "sanitization"}
+                    or any(t.get("dependencies") for t in data.get("target", {}).values())
+                    or data["dependencies"]["sanitization"] != wipe
+                    or features["secrets"] != ["alloc", "base64-ng/secrets", "dep:sanitization"]
+                    or any("sanitization" in edge or edge == "secrets"
+                           for key, edges in features.items() if key != "secrets" for edge in edges)):
+                raise SystemExit(f"{name}: expected only the core and secrets-only sanitization pin")
     for name in EXCLUDED:
         assert not {"simd", "checked-backend"} & manifest(name)["features"].keys(), name
 
@@ -51,7 +60,7 @@ def expected_features(name, selected, defaults):
         for child in data["features"][feature]:
             if child.startswith("base64-ng/"):
                 core.add(child.split("/", 1)[1])
-            elif "/" not in child:
+            elif "/" not in child and not child.startswith("dep:"):
                 pending.append(child)
     core_manifest = tomllib.loads((ROOT / "Cargo.toml").read_text())
     pending = list(core)

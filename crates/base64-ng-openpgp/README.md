@@ -79,7 +79,9 @@ assert_eq!(document.blocks()[0].contents(), b"packet bytes");
 # Ok::<(), base64_ng_openpgp::OpenPgpError>(())
 ```
 
-All ordinary payload-returning APIs use normal memory. Enable `secrets` and
+All ordinary payload-returning APIs use normal memory. The `secrets` feature
+uses `sanitization` to wipe replaced and discarded encoded body buffers.
+Enable `secrets` and
 use `parse_secret_armor_block` for bounded, clear-on-drop secret payload
 release.
 

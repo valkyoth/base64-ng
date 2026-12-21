@@ -95,7 +95,8 @@ results match the transactional one-shot APIs.
 
 Enable `secrets` for `parse_pem_secret_block`. It requires strict syntax,
 exactly one caller-expected label, and bounded output. The compacted encoded
-body is clear-on-drop and the core fixed-work secret decoder stages plaintext
+body uses `sanitization` to wipe replaced and discarded parser buffers.
+The core fixed-work secret decoder stages plaintext
 until complete validation succeeds. This is best-effort software cleanup, not
 memory locking or a formal constant-time claim.
 

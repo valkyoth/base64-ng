@@ -47,6 +47,7 @@ else
 fi
 
 echo "2.0 OpenPGP: RFC source, dependency, and package scope"
+python3 scripts/check-companion-features.py --audit-only
 BASE64_NG_RFC_SKIP_PACKAGE=1 scripts/verify-rfcs.sh
 scripts/cargo-deny-check.sh "$manifest" deny.toml
 

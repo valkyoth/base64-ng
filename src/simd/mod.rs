@@ -125,35 +125,61 @@ pub(crate) use rvv::{
 ))]
 mod rvv_tests;
 
-#[cfg(any(target_arch = "aarch64", target_arch = "arm"))]
-mod neon;
-#[cfg(all(
-    feature = "std",
-    test,
-    target_arch = "aarch64",
-    target_endian = "little"
+#[cfg(any(
+    target_arch = "arm",
+    all(target_arch = "aarch64", target_feature = "neon")
 ))]
+mod neon;
+
+// Soft-float AArch64 forbids compiling NEON intrinsics even in unused functions.
+#[cfg(all(target_arch = "aarch64", not(target_feature = "neon")))]
+mod neon {
+    pub(crate) const fn neon_available() -> bool {
+        false
+    }
+
+    #[cfg(all(feature = "simd", target_endian = "little"))]
+    pub(crate) use crate::scalar::{
+        decode_slice as decode_slice_neon, encode_slice as encode_slice_neon,
+    };
+    #[cfg(all(feature = "simd", target_endian = "little"))]
+    pub(crate) fn neon_supports_alphabet<A: crate::Alphabet>() -> bool {
+        let _ = core::marker::PhantomData::<A>;
+        false
+    }
+    #[cfg(all(feature = "simd", target_endian = "little"))]
+    pub(crate) use neon_supports_alphabet as neon_supports_decode_alphabet;
+
+    #[cfg(all(feature = "simd", target_endian = "little"))]
+    pub(crate) mod ordinary {
+        use crate::runtime::Backend;
+        pub(crate) const fn width(_: Backend) -> Option<usize> {
+            None
+        }
+        pub(crate) const fn validate(_: Backend, _: &[u8], _: bool) -> bool {
+            false
+        }
+        pub(crate) const fn decode(_: Backend, _: &[u8], _: &mut [u8], _: bool) -> bool {
+            false
+        }
+    }
+}
+#[cfg(all(test, feature = "std", target_feature = "neon"))]
+#[cfg(all(target_arch = "aarch64", target_endian = "little"))]
 pub(in crate::simd) use neon::decode_16_bytes_neon;
-#[cfg(all(feature = "simd", target_arch = "aarch64", target_endian = "little"))]
-pub(crate) use neon::decode_slice_neon;
 #[cfg(all(
     test,
-    any(
-        target_arch = "aarch64",
-        all(target_arch = "arm", target_feature = "neon")
-    )
+    target_feature = "neon",
+    any(target_arch = "aarch64", target_arch = "arm")
 ))]
 pub(in crate::simd) use neon::encode_12_bytes_neon;
-#[cfg(all(feature = "simd", target_arch = "aarch64", target_endian = "little"))]
-pub(crate) use neon::encode_slice_neon;
 #[cfg(any(target_arch = "aarch64", target_arch = "arm"))]
 pub(crate) use neon::neon_available;
 #[cfg(all(feature = "simd", target_arch = "aarch64", target_endian = "little"))]
-pub(crate) use neon::neon_supports_alphabet;
-#[cfg(all(feature = "simd", target_arch = "aarch64", target_endian = "little"))]
-pub(crate) use neon::neon_supports_decode_alphabet;
-#[cfg(all(feature = "simd", target_arch = "aarch64", target_endian = "little"))]
-pub(crate) use neon::ordinary;
+pub(crate) use neon::{
+    decode_slice_neon, encode_slice_neon, neon_supports_alphabet, neon_supports_decode_alphabet,
+    ordinary,
+};
 #[cfg(any(
     all(test, any(target_arch = "x86", target_arch = "x86_64")),
     all(feature = "simd", any(target_arch = "x86", target_arch = "x86_64"))
@@ -168,19 +194,11 @@ pub(super) use x86::{
     decode_16_bytes_ssse3_sse41, decode_32_bytes_avx2, decode_64_bytes_avx512,
     encode_12_bytes_ssse3_sse41, encode_24_bytes_avx2, encode_48_bytes_avx512,
 };
-#[cfg(all(
-    feature = "std",
-    test,
-    target_arch = "aarch64",
-    target_endian = "little"
-))]
+#[cfg(all(test, feature = "std", target_feature = "neon"))]
+#[cfg(all(target_arch = "aarch64", target_endian = "little"))]
 mod neon_decode_tests;
-#[cfg(all(
-    feature = "std",
-    test,
-    target_arch = "aarch64",
-    target_endian = "little"
-))]
+#[cfg(all(test, feature = "std", target_feature = "neon"))]
+#[cfg(all(target_arch = "aarch64", target_endian = "little"))]
 mod neon_direct_tests;
 #[cfg(all(target_arch = "wasm32", any(test, feature = "simd")))]
 mod wasm;
@@ -466,8 +484,17 @@ pub(crate) const fn wasm_simd128_artifact_selected() -> bool {
 #[cfg(all(
     test,
     any(
-        target_arch = "aarch64",
+        all(target_arch = "aarch64", target_feature = "neon"),
         all(feature = "std", any(target_arch = "x86", target_arch = "x86_64"))
     )
 ))]
 mod tests;
+
+#[cfg(test)]
+#[cfg(all(target_arch = "aarch64", not(target_feature = "neon")))]
+#[test]
+fn neon_is_unavailable_without_target_support() {
+    assert!(!neon_available());
+    let report = crate::runtime::backend_report();
+    assert!(report.satisfies(crate::runtime::BackendPolicy::ScalarExecutionOnly));
+}

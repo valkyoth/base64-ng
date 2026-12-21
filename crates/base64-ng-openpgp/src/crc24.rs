@@ -7,9 +7,7 @@ pub(crate) fn crc24(bytes: &[u8]) -> u32 {
         crc ^= u32::from(*byte) << 16;
         for _ in 0..8 {
             crc <<= 1;
-            if crc & 0x01_00_00_00 != 0 {
-                crc ^= CRC24_POLY;
-            }
+            crc ^= CRC24_POLY & 0u32.wrapping_sub((crc >> 24) & 1);
         }
     }
     crc & 0x00_FF_FF_FF
@@ -28,5 +26,23 @@ mod tests {
     #[test]
     fn standard_check_value_matches_rfc_code() {
         assert_eq!(super::crc24(b"123456789"), 0x21_CF_02);
+    }
+
+    #[test]
+    fn masked_reduction_matches_polynomial_division_for_every_byte() {
+        let mut input = alloc::vec::Vec::new();
+        let mut reference = super::CRC24_INIT;
+        assert_eq!(super::crc24(&input), reference);
+        for byte in 0..=u8::MAX {
+            input.push(byte);
+            reference ^= u32::from(byte) << 16;
+            for _ in 0..8 {
+                reference <<= 1;
+                if reference & 0x0100_0000 != 0 {
+                    reference ^= 0x0186_4cfb;
+                }
+            }
+            assert_eq!(super::crc24(&input), reference);
+        }
     }
 }

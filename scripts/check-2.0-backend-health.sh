@@ -24,7 +24,7 @@ done
 
 for required in \
     'NEVER_RUN, TESTING' \
-    'self.cell.state.store(HEALTHY' \
+    'compare_exchange(TESTING, HEALTHY' \
     'KatTransitionGuard' \
     'run_catching_panics' \
     'bump_generation' \
@@ -39,6 +39,7 @@ done
 
 for required in \
     'failed_self_test_is_permanently_quarantined' \
+    'quarantine_during_successful_self_test_wins' \
     'reentry_falls_back_and_initializer_panics_are_contained' \
     'no_std_unwind_quarantines_panicking_initializer' \
     'comparison_faults_are_classified_without_trusting_backend_lengths'

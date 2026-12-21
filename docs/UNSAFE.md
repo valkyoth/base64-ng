@@ -882,8 +882,13 @@ checks, not a new hardware admission or universal compiler-codegen proof.
 
 ### `validate_16_bytes_neon` (2.1 Commit 10)
 
-Location: `src/simd/neon/direct.rs` and the safe wrappers in
+Location: `src/simd/neon/direct.rs` and the checked wrappers in
 `src/simd/neon/ordinary.rs`.
+
+Automatic admission requires the compiler's `neon` target feature. On AArch64
+without it, `src/simd/mod.rs` excludes the intrinsics and register clears,
+rejects vector admission and keeps scalar slice operations. A deployment token
+cannot override a missing kernel.
 
 This validation-only function is compiled with `simd` on
 little-endian AArch64. It reads exactly one immutable `[u8; 16]`, reuses the
@@ -1169,8 +1174,7 @@ Purpose:
 Preconditions:
 
 - Caller must prove NEON is available on the current CPU.
-- NEON is mandatory on `aarch64`; `arm` builds must enable the `neon` target
-  feature.
+- Automatic dispatch requires the `neon` target feature on both ARM targets.
 - Input is exactly 12 bytes.
 - Output is exactly 16 bytes.
 

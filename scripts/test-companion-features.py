@@ -117,6 +117,29 @@ class FeatureTests(unittest.TestCase):
         self.assertEqual(module.expected_features("multibase", ["checked-backend"], False), {"simd", "checked-backend"})
         self.assertEqual(module.expected_features("tokio", ["checked-backend"], False), {"std", "alloc", "simd", "checked-backend"})
 
+    def test_parser_wipe_dependency_is_pinned_and_exclusive_to_secrets(self):
+        for name in ("pem", "openpgp"):
+            self.assertEqual(module.expected_features(name, ["secrets"], False), {"alloc", "secrets"})
+            for mutation in ("unpin", "required", "omit", "ordinary", "target"):
+                data = module.manifest(name)
+                wipe = data["dependencies"]["sanitization"]
+                if mutation == "unpin":
+                    wipe["version"] = "2"
+                elif mutation == "required":
+                    wipe["optional"] = False
+                elif mutation == "omit":
+                    data["features"]["secrets"].remove("dep:sanitization")
+                elif mutation == "ordinary":
+                    data["features"]["alloc"].append("dep:sanitization")
+                else:
+                    data["target"] = {"cfg(unix)": {"dependencies": {"other": "1"}}}
+                original = module.manifest
+                with self.subTest(name=name, mutation=mutation), patch.object(
+                    module, "manifest", lambda key: data if key == name else original(key)
+                ):
+                    with self.assertRaisesRegex(SystemExit, "secrets-only"):
+                        module.audit()
+
     def test_missing_forwarding_and_changed_defaults_are_rejected(self):
         original = module.manifest
         for key, value in (("simd", []), ("simd", ["base64-ng/std"]),

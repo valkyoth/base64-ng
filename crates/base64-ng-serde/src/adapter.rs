@@ -12,7 +12,7 @@ use crate::adapter_decode::{BodyBoundedDecoder, BodyVecDecoder, BoundedDecoder, 
 use crate::limits::{DEFAULT_SERDE_DECODE_MAX_LEN, enforce_stack_capacity};
 
 #[cfg(feature = "secrets")]
-use crate::adapter_secret::{SecretInputVisitor, WipingOwnedInput};
+use crate::adapter_secret::SecretInputVisitor;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum AdapterError {
@@ -99,14 +99,16 @@ where
     C: Codec,
     S: Serializer,
 {
-    let mut encoded = codec
-        .encode_to_string(bytes)
-        .map_err(serde::ser::Error::custom)?
-        .into_bytes();
-    let encoded = WipingOwnedInput::new(&mut encoded);
-    match core::str::from_utf8(encoded.as_slice()) {
+    if !codec.settings().permits_secret_processing() {
+        return Err(serde::ser::Error::custom(AdapterError::InternalFailure));
+    }
+    let encoded = codec
+        .encode_secret_vec(&SecretInput::new(bytes))
+        .map_err(|_| serde::ser::Error::custom(AdapterError::InternalFailure))?;
+    let exposed = encoded.expose_secret();
+    match core::str::from_utf8(exposed.as_bytes()) {
         Ok(text) => serialize_text(text, serializer),
-        Err(_) => Err(serde::ser::Error::custom("base64 transform failed")),
+        Err(_) => Err(serde::ser::Error::custom(AdapterError::InternalFailure)),
     }
 }
 

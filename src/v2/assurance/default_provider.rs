@@ -102,13 +102,20 @@ pub struct BestEffortHandle {
 /// The provider is intentionally `!Sync`. It pre-reserves one registry slot
 /// and all count/byte/page budget before allocating zeroed storage. Its default
 /// hooks are conclusive, so quarantine is reachable only through recovery of a
-/// previously transferred record or fault-injected provider wrappers.
+/// previously transferred record or fault-injected provider wrappers. A
+/// rejected reservation does not invalidate existing allocations or require
+/// a health reset. Outstanding and quarantined reservations remain charged.
 pub struct BestEffortProvider<const SLOTS: usize> {
     identity: usize,
     limits: ProviderLimits,
     state: RefCell<ProviderState<SLOTS>>,
 }
 impl<const SLOTS: usize> BestEffortProvider<SLOTS> {
+    #[cfg(test)]
+    pub(super) fn retire_slot_for_test(&self, index: usize) {
+        self.state.borrow_mut().slots[index].generation = 0;
+    }
+
     /// Creates a bounded provider.
     // Rust 1.97 renamed this operation; retain the 1.90 MSRV spelling until
     // the workspace MSRV can use `try_update`.
@@ -288,49 +295,36 @@ unsafe impl<const SLOTS: usize> ProtectedMemoryProvider for BestEffortProvider<S
             .ok_or(ProtectionError::ProtectionResourceExhausted(
                 ResourceKind::Identities,
             ))?;
-        let limit_result = check_limit(
+        check_limit(
             used_identities,
             1,
             self.limits.max_identities,
             ResourceKind::Identities,
-        )
-        .and_then(|()| {
-            check_limit(
-                used_identities,
-                1,
-                self.limits.max_registry_entries,
-                ResourceKind::RegistryEntries,
-            )
-        })
-        .and_then(|()| {
-            check_limit(
-                report.charged_logical_bytes,
-                request.logical_bytes(),
-                self.limits.max_logical_bytes,
-                ResourceKind::LogicalBytes,
-            )
-        })
-        .and_then(|()| {
-            check_limit(
-                report.charged_effective_pages,
-                request.reserved_pages(),
-                self.limits.max_effective_pages,
-                ResourceKind::EffectivePages,
-            )
-        });
-        if let Err(error) = limit_result {
-            state.health = ProviderHealth::Exhausted;
-            state.health_generation = next_generation(state.health_generation);
-            return Err(error);
-        }
+        )?;
+        check_limit(
+            used_identities,
+            1,
+            self.limits.max_registry_entries,
+            ResourceKind::RegistryEntries,
+        )?;
+        check_limit(
+            report.charged_logical_bytes,
+            request.logical_bytes(),
+            self.limits.max_logical_bytes,
+            ResourceKind::LogicalBytes,
+        )?;
+        check_limit(
+            report.charged_effective_pages,
+            request.reserved_pages(),
+            self.limits.max_effective_pages,
+            ResourceKind::EffectivePages,
+        )?;
         let Some((slot_index, slot)) = state
             .slots
             .iter_mut()
             .enumerate()
             .find(|(_, slot)| slot.lifecycle == SlotLifecycle::Free && slot.generation != 0)
         else {
-            state.health = ProviderHealth::Exhausted;
-            state.health_generation = next_generation(state.health_generation);
             return Err(ProtectionError::ProtectionResourceExhausted(
                 ResourceKind::RegistryEntries,
             ));

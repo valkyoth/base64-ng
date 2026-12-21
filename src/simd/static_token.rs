@@ -315,7 +315,7 @@ const fn backend_matches_target(backend: Backend) -> bool {
         #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
         Backend::Avx512Vbmi | Backend::Avx2 | Backend::Ssse3Sse41 => true,
         #[cfg(all(target_arch = "aarch64", target_endian = "little"))]
-        Backend::Neon => true,
+        Backend::Neon => cfg!(target_feature = "neon"),
         #[cfg(target_arch = "wasm32")]
         Backend::WasmSimd128 => true,
         _ => false,

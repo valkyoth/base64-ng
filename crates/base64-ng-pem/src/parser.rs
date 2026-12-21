@@ -22,35 +22,8 @@ impl RawPemBlock {
     }
 }
 
-#[derive(Default)]
-pub(crate) struct WipingBytes(Vec<u8>);
-
-impl WipingBytes {
-    #[cfg(feature = "secrets")]
-    pub fn into_vec(mut self) -> Vec<u8> {
-        core::mem::take(&mut self.0)
-    }
-}
-
-impl core::ops::Deref for WipingBytes {
-    type Target = Vec<u8>;
-
-    fn deref(&self) -> &Self::Target {
-        &self.0
-    }
-}
-
-impl core::ops::DerefMut for WipingBytes {
-    fn deref_mut(&mut self) -> &mut Self::Target {
-        &mut self.0
-    }
-}
-
-impl Drop for WipingBytes {
-    fn drop(&mut self) {
-        base64_ng::secure_wipe(&mut self.0);
-    }
-}
+mod body;
+use body::WipingBytes;
 
 pub(crate) struct RawPemDocument {
     pub blocks: Vec<RawPemBlock>,
@@ -351,9 +324,8 @@ fn compact_body_line(
             || byte.is_ascii_alphanumeric()
             || matches!(byte, b'+' | b'/' | b'=')
         {
-            body.try_reserve(1)
+            body.try_push(byte)
                 .map_err(|_| PemError::new(PemErrorKind::AllocationFailed))?;
-            body.push(byte);
         } else {
             context.report.skipped_body_bytes = context
                 .report
