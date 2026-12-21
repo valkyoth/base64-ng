@@ -59,6 +59,12 @@ class ReleaseModeTests(unittest.TestCase):
     def test_actual_workflow_keeps_full_suites_opt_in(self):
         validate(self.load())
 
+    def test_big_endian_suites_have_a_three_hour_budget(self):
+        job = self.load()["jobs"]["big-endian-qemu"]
+        self.assertEqual(job["timeout-minutes"], "180")
+        self.assertIn("scripts/check_big_endian_qemu.sh --all",
+                      [step.get("run") for step in job["steps"]])
+
     def test_feature_gate_uses_core_jobs_locked_cargo_deny_install(self):
         jobs = self.load()["jobs"]
         core = [line.strip() for step in jobs["checks"]["steps"]
