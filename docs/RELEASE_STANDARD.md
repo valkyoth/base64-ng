@@ -2,7 +2,7 @@
 
 This is the default maintainer process. The executable closeout supports the
 synchronized 2.1.0 family, the 2.1.1 selective patch and the synchronized
-2.1.2 maintenance patch. Review and final evidence are specific to each candidate.
+2.1.2 and 2.1.3 maintenance patches. Review and final evidence are specific to each candidate.
 The older detailed campaign gates remain available for explicitly requested
 high-assurance work. Neither process is a military or whole-program certification.
 
@@ -107,6 +107,21 @@ pairs, npm provenance and external review for the final commit, not for the
 baseline. The reviewer may reference the baseline pentest and review the
 closeout delta. Do not copy previous campaign packets or sign a baseline index.
 
+### 2.1.3 Maintenance Patch
+
+The maintenance baseline is `c5bf388aa6066825958e85a287e6b5d2604e4844`.
+This pin identifies the source, not a review or authorization. The finalizer
+checks each commit after it, permitting only the same five closeout files
+as 2.1.2. Neither the earlier publisher nor CI exceptions apply.
+
+Collect fresh evidence for all 13 crates and the npm loader at **2.1.3**,
+including the same 39 full-release CI jobs, SBOMs, reproducibility pairs,
+package inventories and npm provenance. Review the complete `v2.1.2..HEAD`
+delta, including PR #50 and the final closeout changes. For the RVV encoder
+correction, inspect the masked-lane scalar comparisons at VLEN 128, 256, 512
+and 1024 in the RISC-V job and assess the affected native route. QEMU is
+functional evidence only, not hardware admission or performance evidence.
+
 ## Prepare The Collection
 
 Use a private `0700` `target/release-evidence` directory in the candidate checkout.
@@ -142,7 +157,7 @@ change-impact rationale, and the three checks after completing the actual review
 - `artifact-inspection`: package contents, all-family build results, npm install
   smoke, provenance, SBOMs, reproducibility and authenticated CI were inspected.
 - For 2.1.0, `retained-campaigns`: the listed changes do not invalidate the accepted
-  scopes. For 2.1.1 and 2.1.2 use `compiler-and-dependency-validation` instead;
+  scopes. For 2.1.1 through 2.1.3 use `compiler-and-dependency-validation` instead;
   no historical campaign claims are retained.
 
 The external `candidate/security-review.md` must contain singleton fields:
@@ -188,7 +203,7 @@ release shell and use that same shell for the commands below. Verify that the
 index and release plan match the intended tag **before** using the evidence key:
 
 ```sh
-release_tag="v2.1.2"
+release_tag="v2.1.3"
 sh scripts/finalize-release-evidence.sh --standard --verify --tag "$release_tag"
 ```
 

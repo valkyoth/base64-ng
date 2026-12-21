@@ -402,6 +402,32 @@ class SourceTests(unittest.TestCase):
                 self.assess()
 
 
+    def test_rvv_patch_has_its_own_baseline_and_no_publisher_exception(self):
+        rules = standard.standard_patch
+        doc = "docs/RELEASE_STANDARD.md"
+        self.write(doc, "original")
+        for path in rules.TRANSPORT_PATHS:
+            self.write(path, "old")
+        self.write("release-crates.toml", '[release]\nversion="2.1.3"\npolicy="synced-family"')
+        anchor = self.commit()
+        self.write(doc, "closeout")
+        clean = self.commit()
+        with patch.object(rules, "RVV_BASELINE", anchor):
+            policy, impact = self.assess()
+            self.assertIsNone(policy)
+            self.assertEqual(impact["baseline"]["commit"], anchor)
+            self.assertEqual(impact["paths"], [doc])
+            for path in rules.TRANSPORT_PATHS:
+                self.write(path, "publisher edit")
+            fix = self.commit()
+            with patch.object(rules, "SYNC_TRANSPORT_FIX", fix):
+                with self.assertRaisesRegex(ValueError, "maintenance scope"):
+                    self.assess()
+            self.git("revert", "--no-edit", "--no-gpg-sign", "HEAD")
+            self.assertEqual(self.git("rev-parse", "HEAD^{tree}"), self.git("rev-parse", clean + "^{tree}"))
+            with self.assertRaisesRegex(ValueError, "maintenance scope"):
+                self.assess()
+
     def test_synchronized_patch_scope(self):
         doc = "docs/RELEASE_STANDARD.md"
         rules = standard.standard_patch
@@ -558,9 +584,9 @@ class SynchronizedPatchTests(PatchTests):
     def fixture_plan(self):
         companions = "bytes derive imap mime multibase openpgp password pem sanitization serde subtle tokio".split()
         names = ["base64-ng", *("base64-ng-" + name for name in companions)]
-        return ('[release]\nversion="2.1.2"\npolicy="synced-family"\n'
-                '[npm]\nname="@valkyoth/base64-ng-wasm-loader"\nversion="2.1.2"\npublish=true\n'
-                + "".join(f'[crates.{name}]\nversion="2.1.2"\npublish=true\n' for name in names))
+        return (f'[release]\nversion="{self.version}"\npolicy="synced-family"\n'
+                f'[npm]\nname="@valkyoth/base64-ng-wasm-loader"\nversion="{self.version}"\npublish=true\n'
+                + "".join(f'[crates.{name}]\nversion="{self.version}"\npublish=true\n' for name in names))
 
     def test_older_ci_and_partial_family_rejected(self):
         self.approve_fixture()
@@ -575,10 +601,14 @@ class SynchronizedPatchTests(PatchTests):
             self.run_mode("check")
         ci_file.write_bytes(original)
         (self.root / "release-crates.toml").write_text(
-            self.fixture_plan().replace('[crates.base64-ng-imap]\nversion="2.1.2"\npublish=true',
-                                        '[crates.base64-ng-imap]\nversion="2.1.2"\npublish=false'))
+            self.fixture_plan().replace(f'[crates.base64-ng-imap]\nversion="{self.version}"\npublish=true',
+                                        f'[crates.base64-ng-imap]\nversion="{self.version}"\npublish=false'))
         with self.assertRaisesRegex(ValueError, "synchronized maintenance family"):
             self.run_mode("check")
+
+
+class RvvPatchTests(SynchronizedPatchTests):
+    version = "2.1.3"
 
 
 if __name__ == "__main__":

@@ -34,7 +34,7 @@ def candidate(root):
 
 def assessment(root, current):
     release = standard_patch.plan(root)["release"]
-    if release in (standard_patch.RELEASE, standard_patch.SYNC_RELEASE):
+    if release in standard_patch.PATCH_RELEASES:
         return None, standard_patch.impact(root, current, release)
     if release != {"version": "2.1.0", "policy": "synced-family"}:
         raise ValueError("unsupported standard release plan")

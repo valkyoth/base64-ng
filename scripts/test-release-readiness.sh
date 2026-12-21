@@ -371,6 +371,8 @@ repo="$(make_fixture standard-closeout)"
     EXPECT_TAG=v2.1.1 scripts/validate-release-readiness.sh v2.1.1
     write_release_notes "2.1.2"
     EXPECT_TAG=v2.1.2 scripts/validate-release-readiness.sh v2.1.2
+    write_release_notes "2.1.3"
+    EXPECT_TAG=v2.1.3 scripts/validate-release-readiness.sh v2.1.3
     if STANDARD_TEST_EXIT=17 scripts/validate-release-readiness.sh v2.1.0; then
         echo 'standard verifier failure was ignored' >&2
         exit 1
