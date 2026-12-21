@@ -26,10 +26,10 @@ default = []
 
 [dependencies]
 base64-ng = { version = "2.1.2", path = "../..", default-features = false, features = ["alloc", "std"] }
-tokio = { version = "1.54.1", default-features = false, features = ["io-util", "rt"] }
+tokio = { version = "1.55.0", default-features = false, features = ["io-util", "rt"] }
 
 [dev-dependencies]
-tokio = { version = "1.54.1", default-features = false, features = ["io-util", "macros", "rt"] }
+tokio = { version = "1.55.0", default-features = false, features = ["io-util", "macros", "rt"] }
 
 [lints.rust]
 unsafe_code = "deny"

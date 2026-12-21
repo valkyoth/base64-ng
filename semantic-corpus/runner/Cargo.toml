@@ -13,8 +13,8 @@ base64-ng-sanitization = { version = "=2.1.2", path = "../../crates/base64-ng-sa
 base64-ng-serde = { version = "=2.1.2", path = "../../crates/base64-ng-serde" }
 base64-ng-tokio = { version = "=2.1.2", path = "../../crates/base64-ng-tokio" }
 bytes = "=1.12.2"
-serde_json = "=1.0.154"
-tokio = { version = "=1.54.1", features = ["io-util", "rt"] }
+serde_json = "=1.0.157"
+tokio = { version = "=1.55.0", features = ["io-util", "rt"] }
 
 [lints.rust]
 unsafe_code = "deny"
