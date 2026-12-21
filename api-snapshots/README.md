@@ -12,7 +12,7 @@ API against the reviewed `v2.1.0` development snapshots. Update mode changes
 only `v2.1.0`, never a released baseline. Additions need review; line inclusion
 is not a complete semver proof (for example, exhaustive matches and trait
 resolution also need downstream compile tests). API extraction remains pinned
-to `cargo-public-api 0.52.0` and `nightly-2026-07-13`, independently of the
+to `cargo-public-api 0.53.0` and `nightly-2026-07-13`, independently of the
 release compiler and MSRV.
 
 Commit 38 pins the Tokio writer migration to shared 2.0 state, including its
@@ -56,11 +56,11 @@ The pre-seal Commit 54 usability reopening adds the policy-carrying ordinary
 explicitly approved this API change before the final full-range pentest; the
 updated `v2.0.0` core snapshot is the new reviewed release boundary.
 
-Snapshots are generated with:
+The current snapshot check uses:
 
 ```text
-cargo-public-api 0.52.0
-Rust 1.97.1
+cargo-public-api 0.53.0
+Rust nightly-2026-07-13
 --all-features --omit blanket-impls --omit auto-trait-impls
 ```
 

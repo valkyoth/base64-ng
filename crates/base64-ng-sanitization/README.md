@@ -25,7 +25,7 @@
 
 # base64-ng-sanitization
 
-This README describes the 2.1.2 maintenance release of this companion.
+This README describes the 2.1.3 maintenance release of this companion.
 
 This companion owns protected memory and secret processing, not ordinary bulk decoding; no SIMD forwarding feature is offered.
 See the [2.1 companion feature matrix](../../docs/COMPANION_FEATURES_2.1.md).
@@ -38,8 +38,8 @@ constant-time-oriented Base64 decode into clear-on-drop secret containers.
 
 ```toml
 [dependencies]
-base64-ng = { version = "2.1.2", default-features = false }
-base64-ng-sanitization = { version = "2.1.2", default-features = false }
+base64-ng = { version = "2.1.3", default-features = false }
+base64-ng-sanitization = { version = "2.1.3", default-features = false }
 ```
 
 ```rust
@@ -59,7 +59,7 @@ assert!(secret.sanitization_verify(
 Enable `alloc` for heap-backed `sanitization::SecretVec` helpers:
 
 ```toml
-base64-ng-sanitization = { version = "2.1.2", features = ["alloc"] }
+base64-ng-sanitization = { version = "2.1.3", features = ["alloc"] }
 ```
 
 The convenience `decode_secret_vec` and `decode_secret_vec_staged` methods
@@ -91,7 +91,7 @@ strict random canaries, and strict assembly comparison, and decodes directly
 into locked memory:
 
 ```toml
-base64-ng-sanitization = { version = "2.1.2", features = ["high-assurance"] }
+base64-ng-sanitization = { version = "2.1.3", features = ["high-assurance"] }
 ```
 
 ```rust
@@ -204,7 +204,7 @@ For deployments that want `sanitization`'s assembly-backed comparison checks,
 enable the passthrough features:
 
 ```toml
-base64-ng-sanitization = { version = "2.1.2", features = ["strict-compare"] }
+base64-ng-sanitization = { version = "2.1.3", features = ["strict-compare"] }
 ```
 
 The previous companion feature name `strict-ct` remains as an alias for

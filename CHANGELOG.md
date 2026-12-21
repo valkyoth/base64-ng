@@ -1,6 +1,13 @@
 # Changelog
 
-## 2.1.2 - Unreleased
+## 2.1.3 - Unreleased
+
+- Fix RVV encoding on implementations that overwrite masked-off lanes under
+  mask-agnostic policy (thanks to @carlosqwqqwq, PR #50).
+- Refresh locked dependencies and CI tools. Keep Rust 1.100.1 and MSRV 1.90.
+- Synchronize all 13 crates and the npm WASM loader at 2.1.3.
+
+## 2.1.2
 
 - Build with Rust 1.100.1, retaining the Rust 1.90 MSRV.
 - Pin the sanitization companion to sanitization 2.2.1 and rebuild the npm WASM artifacts.

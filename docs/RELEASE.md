@@ -17,7 +17,7 @@ candidate boundary. The synchronized publish plan does not authorize release
 without Commit 55, final pentest acceptance, green required CI, and the signed
 tag.
 
-The 2.1.2 maintenance release uses `synced-family` for all 13 crates and
+The 2.1.3 maintenance release uses `synced-family` for all 13 crates and
 the npm loader. Patch releases can instead use the `selective-patch` plan
 (as in 2.1.1). Under that policy the core release version and only companions with
 package changes are published; unchanged companions retain their prior patch
@@ -174,10 +174,12 @@ matrix.
 
 ```sh
 cargo install --locked cargo-audit --version 0.23.0
-cargo install --locked cargo-deny --version 0.22.2
+cargo install --locked cargo-deny --version 0.22.3
 cargo install --locked cargo-license --version 0.7.0
 cargo install --locked cargo-sbom --version 0.10.0
-cargo install --locked cargo-nextest --version 0.9.152
+cargo install --locked cargo-nextest --version 0.9.154
+rustup toolchain install nightly-2026-07-13 --profile minimal
+cargo install --locked cargo-public-api --version 0.53.0
 cargo install --locked cargo-fuzz --version 0.13.2
 cargo install --locked kani-verifier --version 0.67.0
 ```

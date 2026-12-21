@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 set -eu
 
-expected_tool="cargo-public-api 0.52.0"
+expected_tool="cargo-public-api 0.53.0"
 public_api_toolchain="nightly-2026-07-13"
 snapshot_dir="api-snapshots/v2.0.4"
 release_dir="api-snapshots/v2.1.0"
@@ -18,7 +18,7 @@ case "$mode" in
 esac
 
 if ! actual_tool="$(cargo public-api --version 2>/dev/null)"; then
-    echo "api snapshots: cargo-public-api 0.52.0 is required" >&2
+    echo "api snapshots: cargo-public-api 0.53.0 is required" >&2
     exit 1
 fi
 

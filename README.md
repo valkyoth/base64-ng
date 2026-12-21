@@ -26,14 +26,14 @@ and allocating APIs, incremental and in-place transforms, optional admitted
 SIMD backends, and separately named compatibility policies.
 Zero external runtime or development dependencies in `Cargo.toml`.
 
-This source tree defines the synchronized `2.1.2` package family.
+This source tree defines the synchronized `2.1.3` package family.
 The core, all twelve companion crates and the npm WASM loader use the same version.
 The branch includes portable table decoding and health-gated SSSE3/AVX2,
 little-endian AArch64 NEON, WASM simd128 and exact-profile X60 RVV strict
 validation and decoding. See [validation policies](docs/DECODE_VALIDATION.md) and the
 [measured benefits and costs](docs/POLICY_2.1.md).
 
-The dependency examples below target 2.1.2 after publication. Until then,
+The dependency examples below target 2.1.3 after publication. Until then,
 evaluate reviewed development code with a Git dependency:
 
 ```toml
@@ -46,7 +46,7 @@ Pin a reviewed commit with `rev` instead of `branch` for reproducible evaluation
 
 ```toml
 [dependencies]
-base64-ng = "2.1.2"
+base64-ng = "2.1.3"
 ```
 
 For ordinary Standard Base64 with canonical padding:
@@ -272,14 +272,14 @@ Disable defaults for core-only embedded use:
 
 ```toml
 [dependencies]
-base64-ng = { version = "2.1.2", default-features = false }
+base64-ng = { version = "2.1.3", default-features = false }
 ```
 
 Enable ordinary SIMD dispatch without changing the public codec API:
 
 ```toml
 [dependencies]
-base64-ng = { version = "2.1.2", features = ["simd"] }
+base64-ng = { version = "2.1.3", features = ["simd"] }
 ```
 
 Scalar by default; std x86/x86_64 encode selects SSSE3/SSE4.1, AVX2, or AVX-512 VBMI by length, strict decode selects SSSE3/SSE4.1 or AVX2. Admitted
@@ -298,7 +298,7 @@ bounded fixed-work API:
 
 ```toml
 [dependencies]
-base64-ng = { version = "2.1.2", default-features = false, features = ["secrets"] }
+base64-ng = { version = "2.1.3", default-features = false, features = ["secrets"] }
 ```
 
 ```rust

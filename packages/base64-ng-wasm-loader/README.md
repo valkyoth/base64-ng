@@ -1,6 +1,6 @@
 # @valkyoth/base64-ng-wasm-loader
 
-This README describes the 2.1.2 maintenance release. The scalar and SIMD
+This README describes the 2.1.3 maintenance release. The scalar and SIMD
 artifacts were rebuilt with Rust 1.100.1.
 
 `@valkyoth/base64-ng-wasm-loader` is the supported JavaScript companion for
@@ -44,7 +44,7 @@ selection reason, limits, and ABI version.
 The reviewed JavaScript embeds and verifies the SHA-256 digest of each shipped
 artifact before instantiation; `posture.artifactSha256` reports the selected
 digest. `artifacts/SHA256SUMS` records the same values for release tooling.
-`artifacts/PROVENANCE.json` binds package version `2.1.2`, both artifact
+`artifacts/PROVENANCE.json` binds package version `2.1.3`, both artifact
 digests, and the exact source commit used by the package build. The release
 gate checks the provenance inside the packed npm tarball against tagged `HEAD`.
 Builds remap the repository source root to a stable virtual path so official

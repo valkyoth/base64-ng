@@ -79,6 +79,22 @@ for compiler in "$active" 1.90.0; do
             --features "$features" --lib ordinary_encode -- --test-threads=1
     done
 done
+if [ "$mode" = --qemu ]; then
+    # Default QEMU can preserve masked-off lanes even under mask-agnostic
+    # policy. Force ones so a regression to 'ma' in the encoder is visible.
+    for vlen in 128 256 512 1024; do
+        echo "RVV masked encode: VLEN=$vlen"
+        export CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_RUNNER="qemu-riscv64 -cpu rv64,v=true,vext_spec=v1.0,vlen=$vlen,elen=64,rvv_ma_all_1s=on -L $sysroot -E LD_LIBRARY_PATH=$libdirs"
+        env -u CARGO_ENCODED_RUSTFLAGS RUSTFLAGS='--cfg base64_ng_rvv_candidate' \
+            cargo +"$active" test --locked --release --target "$target" --all-features --lib \
+            -- --exact --test-threads=1 \
+            simd::rvv_tests::runtime_distinguishes_exact_x60_admission_from_candidate_visibility \
+            simd::rvv_tests::rvv_candidate_matches_scalar_for_profiles_blocks_and_tails \
+            > "$tmp/masked.log" || { cat "$tmp/masked.log"; exit 1; }
+        cat "$tmp/masked.log"
+        grep -q '^test result: ok. 2 passed;' "$tmp/masked.log"
+    done
+fi
 sh scripts/validate-unsafe-boundary.sh
 sh scripts/validate-panic-policy.sh
 if [ "$execute" -eq 0 ]; then

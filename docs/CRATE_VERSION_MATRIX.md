@@ -5,6 +5,11 @@ crate remains the stable user entry point; companion crates are optional
 integration packages for applications that explicitly admit their dependency
 sets.
 
+## 2.1.3 Synchronized Maintenance Release
+
+The core, all twelve companions and the npm WASM loader move from 2.1.2
+to 2.1.3 together. This includes the RVV encoding correction from PR #50.
+
 ## 2.1.2 Synchronized Maintenance Release
 
 The core, all twelve companions and the npm WASM loader move to 2.1.2 together.
