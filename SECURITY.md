@@ -4,18 +4,20 @@
 
 ## Supported Versions
 
-Only the latest released minor line receives security fixes before `1.0`.
+Only the latest released minor line of `2.x` receives security fixes.
 
 ## Reporting
 
-Please report suspected vulnerabilities privately to the maintainers. Do not open public issues for memory safety bugs, out-of-bounds behavior, data-dependent behavior in documented constant-time paths, or supply-chain compromise.
+Please [report a vulnerability privately through GitHub](https://github.com/valkyoth/base64-ng/security/advisories/new)
+or select **Security > Report a vulnerability** in this repository.
+Do not post suspected vulnerabilities or reproducers in public issues or pull requests.
 
 Include:
 
 - Affected version or commit.
-- Reproducer or input corpus.
+- A minimal reproducer or input corpus using synthetic data, not real secrets.
 - Target architecture and CPU features.
-- Whether default, `no_std`, `simd`, or future streaming features are involved.
+- Build configuration, including `no_std` and enabled features such as `simd`, `stream`, or `secrets`.
 
 ## Security Bar
 
@@ -37,14 +39,16 @@ The local release gate skips only the large deterministic sweep tests under
 Miri. Those tests still run in the normal stable test suite; Miri focuses on the
 scalar and in-place safety surface that benefits most from interpreter checks.
 
-The scalar encode/decode implementation remains safe Rust. The crate root uses
-`#![deny(unsafe_code)]`, with reviewed `allow(unsafe_code)` exceptions only for
-volatile wipe/barrier helpers, constant-time gates/scans, dedicated SIMD
-admission code, and the exact 2.0 protected-provider/attestation declarations.
-The reserved `simd` feature may detect CPU
-candidates, but it does not activate an accelerated backend until the SIMD
-admission policy is satisfied. `docs/UNSAFE.md` inventories every current
-unsafe site and its safety invariants.
+The core crate uses scalar encoding and decoding by default. Enabling `simd`
+allows automatic acceleration of eligible ordinary operations when the target,
+input and backend health checks permit it. Otherwise dispatch falls back to
+scalar code. Secret and `ct` operations do not use ordinary SIMD dispatch.
+
+The crate root uses `#![deny(unsafe_code)]`. Reviewed exceptions cover cleanup
+and barriers in `src/cleanup.rs`, constant-time helpers in `src/ct/`, SIMD
+backends in `src/simd/`, and protected-memory and attestation contracts in
+`src/v2/assurance/`. See [the unsafe-code inventory](docs/UNSAFE.md) for
+the safety invariants and exact scope of these exceptions.
 
 Security-sensitive deployments can call `runtime::backend_report()` to record
 independent ordinary encode, ordinary strict-decode, and scalar
@@ -210,10 +214,10 @@ Bounded-memory users should prefer `checked_encoded_len`, `decoded_capacity`,
 caller. The `alloc` helper `decode_vec` validates input before allocating the
 decoded buffer.
 
-Required before unsafe SIMD stabilizes:
+Requirements for SIMD backend changes:
 
-- `allow(unsafe_code)` remains confined to the volatile wipe/barrier helpers and
-  `src/simd.rs`.
+- Keep unsafe code within the reviewed boundaries enforced by
+  `scripts/validate-unsafe-boundary.sh`.
 - Every unsafe block has a local safety explanation.
 - Scalar/SIMD differential tests.
 - Fuzz targets covering strict and legacy modes.
