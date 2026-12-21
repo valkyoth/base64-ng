@@ -50,7 +50,7 @@ edition = "2024"
 
 [dependencies]
 base64-ng-serde = { path = "$root/crates/base64-ng-serde" }
-serde = { version = "1.0.229", default-features = false }
+serde = { version = "1.0.230", default-features = false }
 
 [workspace]
 EOF
