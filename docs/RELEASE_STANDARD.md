@@ -109,7 +109,7 @@ closeout delta. Do not copy previous campaign packets or sign a baseline index.
 
 ### 2.1.3 Maintenance Patch
 
-The maintenance baseline is `c5bf388aa6066825958e85a287e6b5d2604e4844`.
+The maintenance baseline is `76617abfe9d87b8e773d19caefef94791279825c`.
 This pin identifies the source, not a review or authorization. The finalizer
 checks each commit after it, permitting only the same five closeout files
 as 2.1.2. Neither the earlier publisher nor CI exceptions apply.
@@ -117,7 +117,9 @@ as 2.1.2. Neither the earlier publisher nor CI exceptions apply.
 Collect fresh evidence for all 13 crates and the npm loader at **2.1.3**,
 including the same 39 full-release CI jobs, SBOMs, reproducibility pairs,
 package inventories and npm provenance. Review the complete `v2.1.2..HEAD`
-delta, including PR #50 and the final closeout changes. For the RVV encoder
+delta, including PR #50, the secret handling and backend health corrections,
+the parser dependency changes, advisory tooling and final closeout changes.
+Earlier reviews do not cover the corrected baseline. For the RVV encoder
 correction, inspect the masked-lane scalar comparisons at VLEN 128, 256, 512
 and 1024 in the RISC-V job and assess the affected native route. QEMU is
 functional evidence only, not hardware admission or performance evidence.
