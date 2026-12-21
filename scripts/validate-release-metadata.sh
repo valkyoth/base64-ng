@@ -49,15 +49,17 @@ if ! grep -q '^license = "MIT OR Apache-2.0"$' Cargo.toml; then
     exit 1
 fi
 
-if ! grep -q '^repository = "https://github.com/valkyoth/base64-ng"$' Cargo.toml; then
-    echo "release metadata: Cargo.toml repository must be https://github.com/valkyoth/base64-ng" >&2
-    exit 1
-fi
+cargo metadata --locked --no-deps --format-version 1 | python3 -c '
+import json
+import sys
 
-if ! grep -q '^homepage = "https://github.com/valkyoth/base64-ng"$' Cargo.toml; then
-    echo "release metadata: Cargo.toml homepage must be https://github.com/valkyoth/base64-ng" >&2
-    exit 1
-fi
+for package in json.load(sys.stdin)["packages"]:
+    name = package["name"]
+    if package["repository"] != "https://github.com/valkyoth/base64-ng":
+        sys.exit(f"release metadata: {name} has an unexpected repository URL")
+    if package["homepage"] == package["repository"]:
+        sys.exit(f"release metadata: {name} homepage duplicates its repository URL")
+'
 
 test -s LICENSE-MIT
 test -s LICENSE-APACHE

@@ -6,7 +6,6 @@ rust-version = "1.90"
 license = "MIT OR Apache-2.0"
 description = "no_std-first Base64 encoding and decoding with strict RFC 4648 APIs and optional SIMD"
 repository = "https://github.com/valkyoth/base64-ng"
-homepage = "https://github.com/valkyoth/base64-ng"
 documentation = "https://docs.rs/base64-ng"
 readme = "README.md"
 keywords = ["base64", "encoding", "no-std", "simd"]

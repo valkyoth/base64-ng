@@ -6,7 +6,6 @@ rust-version = "1.90"
 license = "MIT OR Apache-2.0"
 description = "Optional subtle::ConstantTimeEq helpers for base64-ng buffers"
 repository = "https://github.com/valkyoth/base64-ng"
-homepage = "https://github.com/valkyoth/base64-ng"
 documentation = "https://docs.rs/base64-ng-subtle"
 readme = "README.md"
 keywords = ["base64", "constant-time", "crypto", "encoding"]

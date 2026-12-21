@@ -6,7 +6,6 @@ rust-version = "1.90"
 license = "MIT OR Apache-2.0"
 description = "dependency-free derive helpers for fixed-size base64-ng byte newtypes"
 repository = "https://github.com/valkyoth/base64-ng"
-homepage = "https://github.com/valkyoth/base64-ng"
 documentation = "https://docs.rs/base64-ng-derive"
 readme = "README.md"
 keywords = ["base64", "encoding", "derive", "no-std"]

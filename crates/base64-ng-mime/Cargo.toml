@@ -6,7 +6,6 @@ rust-version = "1.90"
 license = "MIT OR Apache-2.0"
 description = "Bounded RFC 2045 Base64 content-transfer body support for base64-ng"
 repository = "https://github.com/valkyoth/base64-ng"
-homepage = "https://github.com/valkyoth/base64-ng"
 documentation = "https://docs.rs/base64-ng-mime"
 readme = "README.md"
 keywords = ["base64", "mime", "email", "encoding"]
