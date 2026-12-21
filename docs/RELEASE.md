@@ -85,7 +85,7 @@ The release gate covers:
 - no-alloc portability smoke crate checks for installed Linux, FreeBSD, wasm32,
   ARM, and Cortex-M targets
 - CI target-matrix no-alloc smoke checks for each installed `no_std` target
-- reserved SIMD feature-bundle compile checks for AVX2, AVX-512 VBMI,
+- SIMD feature-bundle compile checks for AVX2, AVX-512 VBMI,
   SSSE3/SSE4.1, NEON, and wasm `simd128` when the corresponding Rust targets
   are installed
 - cargo-deny policy
@@ -329,7 +329,7 @@ Review generated local corpus files before committing. Commit only small,
 non-sensitive inputs that preserve a regression, protocol boundary, or edge
 case not already represented by deterministic tests.
 
-Reserved SIMD feature bundles are checked with:
+Compile-check SIMD target-feature bundles with:
 
 ```sh
 scripts/check_simd_feature_bundles.sh

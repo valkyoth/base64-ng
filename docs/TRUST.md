@@ -79,21 +79,21 @@ base64_ng::runtime::require_backend_policy(
 )?;
 ```
 
-Use this policy when deterministic scalar execution matters more than future
-acceleration. It requires scalar execution, no detected SIMD candidate, the
-`simd` feature disabled, no active accelerated backend, and the conservative
-unsafe-boundary flag marked as enforced. It also requires an attested hardware
+This policy requires scalar execution, the `simd` feature disabled, no detected
+SIMD candidate, no active accelerated backend, and the conservative unsafe-boundary
+flag marked as enforced. It also requires an attested hardware
 speculation barrier for the CT result gate. AArch64 reports its CSDB sequence
 as `hardware-speculation-barrier-unattested` by default. Deployments that rely
 on CSDB must build with the explicit `base64_ng_aarch64_csdb_attested` cfg only
 after platform attestation; that path reports
 `hardware-speculation-barrier-build-asserted` so logs preserve the distinction
-from native target guarantees. The
-unsafe-boundary flag is intentionally false when the reserved `simd` feature is
-enabled, even if execution remains scalar-only.
-For secret-bearing Base64 payloads, combine this policy with the `ct` module
-when avoiding future SIMD-induced timing variation is more important than
-hardware acceleration.
+from native target guarantees.
+
+Enabling `simd` permits acceleration of eligible ordinary operations. The
+report sets `unsafe_boundary_enforced=false` whenever the feature is enabled,
+even if every operation falls back to scalar code. Secret and `ct` operations
+do not use ordinary SIMD dispatch.
+
 Treat `candidate_detection_mode=compile-time-target-features` as a build-time
 statement, not a runtime CPU attestation. It is used on `no_std` and targets
 without `std`-equivalent runtime probing.

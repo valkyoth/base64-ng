@@ -639,7 +639,7 @@ The release gate runs:
   release-blocking artifact cleanup
 - isolated dudect, fuzz, and performance harness dependency checks as part of
   the standard gate
-- installed-target `no_std` checks for the reserved `simd` feature
+- installed-target `no_std` checks with the optional `simd` feature enabled
 - no-alloc portability smoke crate checks for stack-backed encode/decode,
   wrapped output, URL-safe no-padding, and constant-time-oriented decode with
   default features disabled, plus validate-only, legacy decode, in-place
@@ -658,7 +658,7 @@ The release gate runs:
 - migration-guide smoke tests for strict standard, URL-safe no-pad, MIME/PEM,
   legacy whitespace, custom alphabet, stack-buffer, secret-buffer, and stream
   migration examples
-- reserved SIMD feature-bundle compile checks for AVX2, AVX-512 VBMI,
+- SIMD feature-bundle compile checks for AVX2, AVX-512 VBMI,
   SSSE3/SSE4.1, NEON, and wasm `simd128` under `no_std` when the corresponding
   Rust targets are installed
 - backend evidence capture for runtime backend reporting, admitted AVX-512
@@ -843,17 +843,18 @@ before committing and discard accidental local corpus churn.
 
 ## SIMD Feature-Bundle Evidence
 
-Reserved SIMD code must compile under the feature bundles that future admitted
-backends will rely on. Check installed SIMD feature bundles with:
+Check that the SIMD code compiles with the target features required by each
+backend:
 
 ```sh
 scripts/check_simd_feature_bundles.sh
 ```
 
-This currently proves `no_std` reserved builds for AVX2, SSSE3/SSE4.1, the
-AVX-512 Base64 candidate bundle (`avx512f`, `avx512bw`, `avx512vl`, and
+This checks `no_std` builds for AVX2, SSSE3/SSE4.1, the
+AVX-512 VBMI bundle (`avx512f`, `avx512bw`, `avx512vl`, and
 `avx512vbmi`), NEON, and wasm `simd128` when the corresponding Rust targets
-are installed. For wasm `simd128`, the script also builds the wasm test
+are installed. These checks do not establish runtime execution or backend
+admission. For wasm `simd128`, the script also builds the wasm test
 binaries with `target-feature=+simd128` so the admitted fixed-block wasm code
 remains typechecked and codegen-ready.
 

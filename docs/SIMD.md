@@ -1,18 +1,13 @@
 # SIMD Admission Policy
 
-Release status: `2.0.4`. The maintenance patch changes a companion dependency
-and CI tooling only; backend implementation and admission remain identical to
-`2.0.0`.
+`base64-ng` is scalar by default. The optional `simd` feature enables
+accelerated ordinary encoding and strict decoding when the operation, input,
+target and backend health checks permit it. See the [2.1 dispatch policy](POLICY_2.1.md)
+for the selected routes and size thresholds. Secret and `ct` operations stay scalar.
 
-`base64-ng` is scalar by default and admits conservative accelerated encode
-paths in the `1.2.x` line: std `x86`/`x86_64` AVX-512 VBMI first, then
-AVX2, then SSSE3/SSE4.1, plus little-endian std `aarch64` NEON, for Standard
-and URL-safe alphabet families. Future SIMD dispatch remains gated
-unless a complete SIMD admission evidence package lands in the same release
-commit as the active backend change. The crate uses `#![deny(unsafe_code)]` and permits
-reviewed `allow(unsafe_code)` exceptions only for audited cleanup in
-`src/cleanup.rs`, CT comparison, byte accumulation, CT scan, and CT result-gate
-helpers in `src/ct/`, and the private `src/simd/` boundary.
+New SIMD dispatch paths require a complete admission evidence package in
+the same release commit as the backend change. The crate uses
+`#![deny(unsafe_code)]`; [UNSAFE.md](UNSAFE.md) lists the reviewed exceptions.
 
 This is a security decision, not a rejection of hardware acceleration. SIMD
 must be added only when it can be isolated, tested, and reviewed without
@@ -112,7 +107,7 @@ runtime behavior for that line.
 - Default builds compile audited unsafe cleanup, CT barrier, and comparison
   helpers; scalar encode/decode remains safe Rust.
 - `scripts/validate-unsafe-boundary.sh` verifies that `allow(unsafe_code)` is
-  confined to the reviewed cleanup, CT, and SIMD helper files.
+  confined to the reviewed cleanup, CT, SIMD, and assurance files.
 - `docs/UNSAFE.md` inventories every current unsafe site and its invariants.
 - The scalar implementation is the reference behavior.
 - Encode and normal strict decode entry points pass through internal backend
@@ -330,11 +325,8 @@ runtime behavior for that line.
   strings suitable for CI and audit logs.
 - Unit tests compare dispatch behavior against the scalar reference for
   canonical inputs, malformed inputs, and undersized output buffers.
-- The `simd` feature enables only the admitted std x86/x86_64 AVX-512 VBMI,
-  AVX2, SSSE3/SSE4.1, little-endian std aarch64 NEON, and narrow wasm
-  `simd128` encode paths where the platform requirements are met.
-- Current `1.2.x` development keeps every non-admitted backend scalar or
-  prototype-only unless the SIMD admission manifest, scalar differential tests,
+- Non-admitted backends remain unavailable to automatic dispatch until
+  the SIMD admission manifest, scalar differential tests,
   fuzz evidence, unsafe inventory, architecture evidence, benchmark evidence,
   and release wording are updated together.
 - Decode acceleration is higher risk than encode acceleration because the
@@ -343,7 +335,7 @@ runtime behavior for that line.
   cleanup, and public error behavior. No decode backend may dispatch until
   those properties are covered by tests, fuzz evidence, generated-code review,
   unsafe inventory, hardware evidence where applicable, and release wording.
-- CI checks the reserved `simd` feature in `no_std` mode for x86_64, aarch64,
+- CI checks the optional `simd` feature in `no_std` mode for x86_64, aarch64,
   FreeBSD, wasm32, and Cortex-M targets.
 - Performance claims must be backed by local benchmark evidence, not roadmap
   language.
@@ -360,15 +352,15 @@ Run a specific target:
 scripts/check_targets.sh aarch64-unknown-linux-gnu
 ```
 
-Compile-check the reserved SIMD feature bundles:
+Compile-check the SIMD target-feature bundles:
 
 ```sh
 scripts/check_simd_feature_bundles.sh
 ```
 
-This does not execute native accelerated code. It proves the reserved AVX2,
-AVX-512, SSSE3/SSE4.1, NEON, and wasm `simd128` feature-gated code still
-compiles under `no_std` when the corresponding Rust targets are installed. For
+This checks `no_std` builds for AVX2, AVX-512 VBMI, SSSE3/SSE4.1, NEON,
+and wasm `simd128` on installed Rust targets. It does not execute the
+backends or establish that runtime dispatch will select them. For
 wasm `simd128`, it also builds the wasm test binaries with `simd128` enabled so
 the admitted fixed-block wasm code is checked; runtime execution is covered by
 `scripts/check_wasm_runtime_dispatch.sh` when Node/V8 and Wasmtime are
