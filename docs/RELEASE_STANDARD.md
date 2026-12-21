@@ -109,7 +109,7 @@ closeout delta. Do not copy previous campaign packets or sign a baseline index.
 
 ### 2.1.3 Maintenance Patch
 
-The maintenance baseline is `c73946a91ebf96759d31883799e15592c0ac0947`.
+The maintenance baseline is `2c854a7fa5dcc22a5160fce3b3ea986a8249065d`.
 This pin identifies the source, not a review or authorization. The finalizer
 checks each commit after it, permitting only the same five closeout files
 as 2.1.2. Neither the earlier publisher nor CI exceptions apply.
