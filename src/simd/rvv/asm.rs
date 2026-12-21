@@ -54,7 +54,7 @@ core::arch::global_asm!(
         li t4, 62
         li t6, 63
     .Lbase64_ng_rvv_encode_loop_\@:
-        vsetvli a3, a2, e8, m1, ta, ma
+        vsetvli a3, a2, e8, m1, ta, mu
         vlseg3e8.v v1, (a0)
 
         vsrl.vi v4, v1, 2
