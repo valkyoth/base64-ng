@@ -271,6 +271,39 @@ fn forwarding_reservation_and_allocation_counts_are_bounded() {
     assert_eq!(appended.len(), previous_len);
 }
 
+#[cfg(feature = "alloc")]
+#[test]
+fn staged_secret_decode_rejects_before_allocating() {
+    use base64_ng::{DecodeError, ct};
+
+    let input = [b'A'; 4096];
+    let allocations = measure(|| {
+        assert_eq!(
+            ct::STANDARD.decode_secret_staged::<4>(&input).unwrap_err(),
+            DecodeError::StagingTooSmall {
+                required: 3072,
+                available: 4,
+            }
+        );
+        assert_eq!(
+            ct::URL_SAFE_NO_PAD
+                .decode_secret_staged::<0>(b"_w")
+                .unwrap_err(),
+            DecodeError::StagingTooSmall {
+                required: 1,
+                available: 0,
+            }
+        );
+        assert_eq!(
+            ct::STANDARD
+                .decode_secret_staged::<0>(b"AAAAAAA!")
+                .unwrap_err(),
+            DecodeError::InvalidInput
+        );
+    });
+    assert_eq!(allocations, 0);
+}
+
 #[test]
 fn borrowed_view_construction_and_reuse_allocate_zero_heap_blocks() {
     let _ = base64_ng::initialize_backends();

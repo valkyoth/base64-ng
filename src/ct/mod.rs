@@ -338,8 +338,8 @@ where
     /// # Errors
     ///
     /// Returns [`DecodeError::StagingTooSmall`] if `STAGE` is smaller than the
-    /// decoded length of `input`. `STAGE` is checked at runtime because the
-    /// encoded input length is not a compile-time value.
+    /// decoded length of `input`. The input is validated and staging capacity
+    /// is checked before allocating the heap output.
     ///
     /// # Examples
     ///
@@ -357,6 +357,12 @@ where
         input: &[u8],
     ) -> Result<SecretBuffer, DecodeError> {
         let required = self.decoded_len(input)?;
+        if required > STAGE {
+            return Err(DecodeError::StagingTooSmall {
+                required,
+                available: STAGE,
+            });
+        }
         let mut staging = DecodedBuffer::<STAGE>::new();
         let mut output = alloc::vec![0; required];
         let written =

@@ -13,9 +13,9 @@ reason = "Rebuild both WASM artifacts with Rust 1.101.0 and refresh the loader d
 [crates."base64-ng"]
 previous_version = "2.1.3"
 version = "2.1.4"
-change = "metadata"
+change = "code"
 publish = true
-reason = "Update toolchain compatibility and documentation without changing the codec."
+reason = "Reject insufficient staging capacity before allocating secret decode output."
 
 [crates."base64-ng-sanitization"]
 previous_version = "2.1.3"

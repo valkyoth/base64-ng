@@ -2,6 +2,8 @@
 
 ## 2.1.4 - Unreleased
 
+- Reject insufficient staging capacity in `decode_secret_staged` before
+  allocating the heap output.
 - Develop and build with Rust 1.101.0, retaining Rust 1.90.0 as the MSRV.
 - Pin sanitization 2.2.2, update the benchmark and protocol reference to
   base64 0.23.1, and refresh fuzz build dependencies and CI tooling.
