@@ -6,7 +6,7 @@ import hashlib
 import re
 from pathlib import Path
 
-from perf_evidence_schema import MANIFEST_ARTIFACTS, MANIFEST_STATIC_METADATA
+from perf_evidence_schema import MANIFEST_ARTIFACTS, MANIFEST_STATIC_METADATA, base64_version
 
 HEADER = "base64-ng performance evidence schema 1"
 CHECKSUM = re.compile(r"([0-9a-f]{64})  (.+)\Z")
@@ -43,6 +43,7 @@ def validate_manifest(directory: Path, environment: dict[str, object]) -> None:
         "campaign_id": str(measurement["campaign_id"]),
         "sample_count": str(measurement["sample_count"]),
         "target_bytes_per_sample": str(measurement["target_bytes_per_sample"]),
+        "comparison_crates": f"base64={base64_version(directory, environment)},base64ct=1.8.3",
         **MANIFEST_STATIC_METADATA,
     }
     if metadata != expected_metadata:

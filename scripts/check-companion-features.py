@@ -35,7 +35,7 @@ def audit():
                     "pem": ["alloc"], "openpgp": ["alloc"]}.get(name, [])
         assert data["dependencies"]["base64-ng"].get("features", []) == required, name
         if name in ("pem", "openpgp"):
-            wipe = {"version": "=2.2.1", "default-features": False, "optional": True}
+            wipe = {"version": "=2.2.2", "default-features": False, "optional": True}
             if (set(data["dependencies"]) != {"base64-ng", "sanitization"}
                     or any(t.get("dependencies") for t in data.get("target", {}).values())
                     or data["dependencies"]["sanitization"] != wipe

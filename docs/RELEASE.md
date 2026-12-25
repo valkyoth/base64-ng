@@ -17,7 +17,7 @@ candidate boundary. The synchronized publish plan does not authorize release
 without Commit 55, final pentest acceptance, green required CI, and the signed
 tag.
 
-The 2.1.3 maintenance release uses `synced-family` for all 13 crates and
+The 2.1.4 maintenance release uses `synced-family` for all 13 crates and
 the npm loader. Patch releases can instead use the `selective-patch` plan
 (as in 2.1.1). Under that policy the core release version and only companions with
 package changes are published; unchanged companions retain their prior patch
@@ -181,7 +181,7 @@ cargo install --locked cargo-nextest --version 0.9.154
 rustup toolchain install nightly-2026-07-13 --profile minimal
 cargo install --locked cargo-public-api --version 0.53.0
 cargo install --locked cargo-fuzz --version 0.13.2
-cargo install --locked kani-verifier --version 0.67.0
+cargo install --locked kani-verifier --version 0.69.0
 ```
 
 Verify installation:
@@ -241,8 +241,8 @@ cargo kani setup
 ```
 
 Kani bundles its own Rust compiler and is intentionally documented as a
-separate verifier pairing. The current supported local path is Rust `1.90.0`
-with `cargo-kani 0.67.0`; `scripts/check_kani.sh` runs the
+separate verifier pairing. Use Rust `1.90.0` to launch Kani. The historical 2.0
+evidence used `cargo-kani 0.67.0`; `scripts/check_kani.sh` runs the
 no-default-features harness set through that toolchain when it is available.
 The exact 2.0 release-host advanced set runs with:
 

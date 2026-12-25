@@ -28,7 +28,7 @@ users can inspect before adopting a version.
 `protocol-registry/v1` evidence set. It requires complete entries for all
 specialized companion claims and every named core configuration, verifies
 source/API/model/corpus hashes, executes independent grammar models against
-the production APIs, repeats pinned `base64` 0.23.0 and `base64ct` 1.8.3
+the production APIs, repeats pinned `base64` 0.23.1 and `base64ct` 1.8.3
 comparisons, checks dependency licenses/advisories, runs MSRV compilation when
 available, and proves retained evidence is excluded from published packages.
 Mutation tests establish fail-closed behavior for missing names, changed
@@ -982,7 +982,7 @@ incremental decoding, Rust wasm, and browser-native `atob`. Browser scripts
 cover Node/V8, Chromium/Blink, Firefox/SpiderMonkey, and Safari/WebKit when the
 corresponding runtime is installed. A skipped runtime is not execution
 evidence and must be identified as such in the release record. Expert ordinary
-policies are compared with exact-pinned `base64` 0.23.0 and an independent
+policies are compared with exact-pinned `base64` 0.23.1 and an independent
 bit-level oracle. This is interoperability evidence, not a timing or secret
 processing claim.
 
@@ -1097,12 +1097,12 @@ This writes raw runs, a statistical summary, exact-backend availability and
 scalar-ratio admission tables, resource measurements, environment JSON, and a
 checksum manifest under `target/release-evidence/perf/`. The harness measures
 production auto dispatch, scalar, and each exact backend available on the host.
-It compares exact-pinned `base64 0.23.0` and `base64ct 1.8.3` only where
+It compares exact-pinned `base64 0.23.1` and `base64ct 1.8.3` only where
 canonical caller-owned slice semantics match.
 
 Commit 17 adds `scripts/check-2.0-profiles.sh`. It differentially checks
 PBKDF2 alphabet behavior against exact-pinned `base64ct 1.8.3`, BinHex and
-IMAP alphabets against exact-pinned `base64 0.23.0`, and renamed 1.x body and
+IMAP alphabets against exact-pinned `base64 0.23.1`, and renamed 1.x body and
 alphabet behavior against its explicit 2.0 equivalent. Exhaustive ASCII,
 chunking, original-index, overflow, transactional-output, and secret-exclusion
 checks cover the retained legacy-whitespace policy.

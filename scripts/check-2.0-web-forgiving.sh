@@ -15,7 +15,7 @@ for required in \
     '`web::FORGIVING`' \
     '`ForgivingError::InvalidInput`' \
     'not exported from `secret::*`' \
-    '`base64` 0.23.0' \
+    '`base64` 0.23.1' \
     'Node/V8' \
     'Safari/WebKit'
 do

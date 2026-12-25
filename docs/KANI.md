@@ -6,7 +6,7 @@ pairing is documented rather than assumed.
 
 ## Current Status
 
-- Active release toolchain: Rust `1.99.0`.
+- Active release toolchain: Rust `1.101.0`.
 - Cargo launcher toolchain for Kani: Rust `1.90.0`; Kani uses its own bundled compiler.
 - Historical 2.0 evidence: `cargo-kani 0.67.0`. The two new 2.1 harnesses are
   checked with `cargo-kani 0.68.0` / CBMC `6.11.0`; this is not a fresh full-set run.
@@ -17,7 +17,7 @@ pairing is documented rather than assumed.
   harnesses never count as release proof.
 
 This is not a normal Cargo dependency-resolution issue. Kani runs are compiler-integration-sensitive because Kani is a verifier with its own compiler integration.
-Updating the active release toolchain to Rust `1.99.0`
+Updating the active release toolchain to Rust `1.101.0`
 does not make every Kani release understand that compiler automatically, so
 Kani evidence records the exact verifier pairing separately from the normal
 Cargo release toolchain.
@@ -36,7 +36,7 @@ By default, `scripts/check_kani.sh` runs through the documented
 experiments:
 
 ```sh
-BASE64_NG_KANI_TOOLCHAIN=1.99.0-x86_64-unknown-linux-gnu scripts/check_kani.sh
+BASE64_NG_KANI_TOOLCHAIN=1.101.0-x86_64-unknown-linux-gnu scripts/check_kani.sh
 ```
 
 If the installed Kani compiler is compatible, `scripts/check_kani.sh` runs:
@@ -273,7 +273,7 @@ A Kani skip is not the same as a proof.
 When a newer Kani release is available:
 
 ```sh
-cargo install --locked kani-verifier --version 0.67.0
+cargo install --locked kani-verifier --version 0.69.0
 cargo kani setup
 cargo kani --version
 scripts/check_kani.sh

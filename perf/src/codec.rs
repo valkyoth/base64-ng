@@ -74,7 +74,7 @@ pub fn encode(
 ) -> usize {
     match engine {
         "base64-ng" => encode_ng(backend.expect("base64-ng backend"), profile, input, output),
-        "base64-0.23.0" => base64_engine(profile)
+        "base64-0.23.1" => base64_engine(profile)
             .encode_slice(input, output)
             .expect("base64 encode succeeds"),
         "base64ct-1.8.3" => encode_base64ct(profile, input, output),
@@ -91,7 +91,7 @@ pub fn decode(
 ) -> usize {
     match engine {
         "base64-ng" => decode_ng(backend.expect("base64-ng backend"), profile, input, output),
-        "base64-0.23.0" => base64_engine(profile)
+        "base64-0.23.1" => base64_engine(profile)
             .decode_slice(input, output)
             .expect("base64 decode succeeds"),
         "base64ct-1.8.3" => decode_base64ct(profile, input, output),

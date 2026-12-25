@@ -32,7 +32,7 @@ PROTOCOL_IDS = {
     "passlib-pbkdf2", "sha-crypt", "openpgp-armor",
 }
 REFERENCE_LOCKS = {
-    ("base64", "0.23.0"): "b25655df2c3cdd83c5e5b293b88acd880332b2ddadd7c30ac43144fdc0033da9",
+    ("base64", "0.23.1"): "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5",
     ("base64ct", "1.8.3"): "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06",
 }
 EVIDENCE_LICENSES = {

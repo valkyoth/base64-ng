@@ -25,7 +25,6 @@ from perf_evidence_schema import (
     BINARY_FEATURE_SETS,
     BINARY_RESOURCE_FIELDS,
     COMMIT_ID,
-    ENGINES,
     EVIDENCE_ID,
     EXPECTED_LENGTHS,
     MANIFEST_ARTIFACTS,
@@ -36,6 +35,7 @@ from perf_evidence_schema import (
     RESOURCE_CONTRACT,
     RESOURCE_FIELDS,
     SUMMARY_FIELDS,
+    base64_version,
 )
 
 
@@ -114,6 +114,7 @@ def validate_benchmark(
     expected_run_id: str,
 ) -> list[dict[str, str]]:
     rows = read_csv(path, BENCHMARK_FIELDS)
+    engines = {"base64-ng", f"base64-{base64_version(path.parent, environment)}", "base64ct-1.8.3"}
     samples: dict[tuple[str, ...], set[int]] = defaultdict(set)
 
     require_evidence_id(expected_run_id, "expected run_id")
@@ -130,7 +131,7 @@ def validate_benchmark(
             fail(f"{path}: unsupported profile {profile!r}")
         if row["operation"] not in OPERATIONS:
             fail(f"{path}: unsupported operation")
-        if row["engine"] not in ENGINES:
+        if row["engine"] not in engines:
             fail(f"{path}: unpinned or unknown engine {row['engine']!r}")
         try:
             sample = int(row["sample_index"])
@@ -235,7 +236,7 @@ def validate_benchmark(
     }
     expected_groups |= {
         (engine, operation, alphabet, padding, length, "external")
-        for engine in ENGINES - {"base64-ng"}
+        for engine in engines - {"base64-ng"}
         for operation in OPERATIONS
         for alphabet, padding in PROFILES
         for length in EXPECTED_LENGTHS

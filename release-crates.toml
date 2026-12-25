@@ -1,102 +1,102 @@
 [release]
-version = "2.1.3"
+version = "2.1.4"
 policy = "synced-family"
 
 [npm]
 name = "@valkyoth/base64-ng-wasm-loader"
-previous_version = "2.1.2"
-version = "2.1.3"
+previous_version = "2.1.3"
+version = "2.1.4"
 change = "code"
 publish = true
-reason = "Rebuild the SIMD artifact and synchronize its loader digest and provenance."
+reason = "Rebuild both WASM artifacts with Rust 1.101.0 and refresh the loader digests."
 
 [crates."base64-ng"]
-previous_version = "2.1.2"
-version = "2.1.3"
-change = "code"
+previous_version = "2.1.3"
+version = "2.1.4"
+change = "metadata"
 publish = true
-reason = "Correct masked RVV encoding, NEON gating, health transitions and secret in-place cleanup."
+reason = "Update toolchain compatibility and documentation without changing the codec."
 
 [crates."base64-ng-sanitization"]
-previous_version = "2.1.2"
-version = "2.1.3"
+previous_version = "2.1.3"
+version = "2.1.4"
 change = "dependency"
 publish = true
-reason = "Synchronize the core dependency and package version."
+reason = "Pin sanitization 2.2.2 and synchronize the core dependency."
 
 [crates."base64-ng-derive"]
-previous_version = "2.1.2"
-version = "2.1.3"
+previous_version = "2.1.3"
+version = "2.1.4"
 change = "dependency"
 publish = true
 reason = "Synchronize the core dependency and package version."
 
 [crates."base64-ng-imap"]
-previous_version = "2.1.2"
-version = "2.1.3"
+previous_version = "2.1.3"
+version = "2.1.4"
 change = "dependency"
 publish = true
 reason = "Synchronize the core dependency and package version."
 
 [crates."base64-ng-mime"]
-previous_version = "2.1.2"
-version = "2.1.3"
+previous_version = "2.1.3"
+version = "2.1.4"
 change = "dependency"
 publish = true
 reason = "Synchronize the core dependency and package version."
 
 [crates."base64-ng-multibase"]
-previous_version = "2.1.2"
-version = "2.1.3"
+previous_version = "2.1.3"
+version = "2.1.4"
 change = "dependency"
 publish = true
 reason = "Synchronize the core dependency and package version."
 
 [crates."base64-ng-password"]
-previous_version = "2.1.2"
-version = "2.1.3"
+previous_version = "2.1.3"
+version = "2.1.4"
 change = "dependency"
 publish = true
 reason = "Synchronize the core dependency and package version."
 
 [crates."base64-ng-openpgp"]
-previous_version = "2.1.2"
-version = "2.1.3"
-change = "code"
+previous_version = "2.1.3"
+version = "2.1.4"
+change = "dependency"
 publish = true
-reason = "Wipe retired armor buffers and mask the CRC-24 polynomial update."
+reason = "Pin sanitization 2.2.2 and synchronize the core dependency."
 
 [crates."base64-ng-pem"]
-previous_version = "2.1.2"
-version = "2.1.3"
-change = "code"
+previous_version = "2.1.3"
+version = "2.1.4"
+change = "dependency"
 publish = true
-reason = "Wipe retired parser buffers when growing the encoded body."
+reason = "Pin sanitization 2.2.2 and synchronize the core dependency."
 
 [crates."base64-ng-serde"]
-previous_version = "2.1.2"
-version = "2.1.3"
-change = "code"
+previous_version = "2.1.3"
+version = "2.1.4"
+change = "dependency"
 publish = true
-reason = "Use wiping storage for human-readable secret serialization."
+reason = "Synchronize the core dependency and package version."
 
 [crates."base64-ng-bytes"]
-previous_version = "2.1.2"
-version = "2.1.3"
+previous_version = "2.1.3"
+version = "2.1.4"
 change = "dependency"
 publish = true
 reason = "Synchronize the core dependency and package version."
 
 [crates."base64-ng-subtle"]
-previous_version = "2.1.2"
-version = "2.1.3"
+previous_version = "2.1.3"
+version = "2.1.4"
 change = "dependency"
 publish = true
 reason = "Synchronize the core dependency and package version."
 
 [crates."base64-ng-tokio"]
-previous_version = "2.1.2"
-version = "2.1.3"
+previous_version = "2.1.3"
+version = "2.1.4"
 change = "dependency"
 publish = true
 reason = "Synchronize the core dependency and package version."

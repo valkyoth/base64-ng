@@ -334,6 +334,8 @@ impl<const CAP: usize, const N: usize> TryFrom<&[u8; N]> for EncodedBuffer<CAP> 
     }
 }
 
+// This encodes raw text like the byte conversions above; FromStr would suggest parsing Base64.
+#[allow(unknown_lints, clippy::try_from_instead_of_from_str)]
 impl<const CAP: usize> TryFrom<&str> for EncodedBuffer<CAP> {
     type Error = EncodeError;
 

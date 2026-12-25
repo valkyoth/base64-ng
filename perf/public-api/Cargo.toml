@@ -19,7 +19,7 @@ adapters = ["stream", "dep:base64-ng-bytes", "dep:base64-ng-tokio", "dep:bytes",
 
 [dependencies]
 base64-ng = { version = ">=2.0.4, <2.2.0", path = "../..", default-features = false }
-base64 = "=0.23.0"
+base64 = "=0.23.1"
 base64ct = "=1.8.3"
 base64-ng-bytes = { version = ">=2.0.3, <2.2.0", path = "../../crates/base64-ng-bytes", optional = true }
 base64-ng-tokio = { version = ">=2.0.3, <2.2.0", path = "../../crates/base64-ng-tokio", optional = true }

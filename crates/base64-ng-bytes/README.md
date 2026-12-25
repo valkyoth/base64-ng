@@ -25,7 +25,7 @@
 
 # base64-ng-bytes
 
-This README describes the 2.1.3 maintenance release of this companion.
+This README describes the 2.1.4 maintenance release of this companion.
 
 ### Optional acceleration (2.1 development)
 

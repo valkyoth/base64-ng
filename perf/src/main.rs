@@ -51,7 +51,7 @@ impl Engine {
     fn name(self) -> &'static str {
         match self {
             Self::Base64Ng(_) => "base64-ng",
-            Self::Base64 => "base64-0.23.0",
+            Self::Base64 => "base64-0.23.1",
             Self::Base64Ct => "base64ct-1.8.3",
         }
     }

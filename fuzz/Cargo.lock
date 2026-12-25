@@ -16,7 +16,7 @@ checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
 
 [[package]]
 name = "base64-ng"
-version = "2.1.3"
+version = "2.1.4"
 
 [[package]]
 name = "base64-ng-fuzz"
@@ -37,49 +37,49 @@ dependencies = [
 
 [[package]]
 name = "base64-ng-imap"
-version = "2.1.3"
+version = "2.1.4"
 dependencies = [
  "base64-ng",
 ]
 
 [[package]]
 name = "base64-ng-mime"
-version = "2.1.3"
+version = "2.1.4"
 dependencies = [
  "base64-ng",
 ]
 
 [[package]]
 name = "base64-ng-multibase"
-version = "2.1.3"
+version = "2.1.4"
 dependencies = [
  "base64-ng",
 ]
 
 [[package]]
 name = "base64-ng-openpgp"
-version = "2.1.3"
+version = "2.1.4"
 dependencies = [
  "base64-ng",
 ]
 
 [[package]]
 name = "base64-ng-password"
-version = "2.1.3"
+version = "2.1.4"
 dependencies = [
  "base64-ng",
 ]
 
 [[package]]
 name = "base64-ng-pem"
-version = "2.1.3"
+version = "2.1.4"
 dependencies = [
  "base64-ng",
 ]
 
 [[package]]
 name = "base64-ng-tokio"
-version = "2.1.3"
+version = "2.1.4"
 dependencies = [
  "base64-ng",
  "tokio",
@@ -93,9 +93,9 @@ checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
 
 [[package]]
 name = "cc"
-version = "1.15.0"
+version = "1.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6bcc41d6ea6a5a81790848dd0b869637a838ca83a3947105d9d9e415cb25f915"
+checksum = "7739e4728d64ba8d226aaa7b43327ae0f9c96845bd55e846e2611132900b3be4"
 dependencies = [
  "find-msvc-tools",
  "jobserver",

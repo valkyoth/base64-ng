@@ -5,6 +5,12 @@ crate remains the stable user entry point; companion crates are optional
 integration packages for applications that explicitly admit their dependency
 sets.
 
+## 2.1.4 Synchronized Maintenance Release
+
+The core, all twelve companions and the npm WASM loader move from 2.1.3
+to 2.1.4 together. The sanitization companion and the optional PEM and
+OpenPGP secret paths pin `sanitization` 2.2.2.
+
 ## 2.1.3 Synchronized Maintenance Release
 
 The core, all twelve companions and the npm WASM loader move from 2.1.2

@@ -190,7 +190,7 @@ verify_source_unchanged
     echo "campaign_id=$campaign_id"
     echo "sample_count=$samples"
     echo "target_bytes_per_sample=$target_bytes"
-    echo "comparison_crates=base64=0.23.0,base64ct=1.8.3"
+    echo "comparison_crates=base64=0.23.1,base64ct=1.8.3"
     echo "minimum_backend_ratio_to_scalar=0.95"
     echo "reproducibility_ratio_range=0.50..2.00"
     echo "stack_bound_method=source constants and size_of; not a dynamic call-stack measurement"

@@ -3,7 +3,7 @@
 ## From 2.0 To 2.1
 
 Existing calls and default features remain compatible; MSRV is still 1.90.
-The active compiler for the 2.1.3 maintenance release is 1.100.1.
+The active compiler for the 2.1.4 maintenance release is 1.101.0.
 All family versions are synchronized for this patch.
 
 - `Auto` keeps complete grammar validation and exact diagnostics, using the
@@ -66,14 +66,14 @@ are not the recommended API for new 2.0 code.
 
 ```toml
 [dependencies]
-base64-ng = "2.1.3"
+base64-ng = "2.1.4"
 ```
 
 For `no_std` without allocation:
 
 ```toml
 [dependencies]
-base64-ng = { version = "2.1.3", default-features = false }
+base64-ng = { version = "2.1.4", default-features = false }
 ```
 
 Enable ordinary runtime SIMD with `features = ["simd"]`, synchronous
@@ -255,10 +255,10 @@ ecosystem integrations are separate synchronized packages:
 
 ```toml
 [dependencies]
-base64-ng = "2.1.3"
-base64-ng-tokio = "2.1.3"
-base64-ng-bytes = "2.1.3"
-base64-ng-serde = "2.1.3"
+base64-ng = "2.1.4"
+base64-ng-tokio = "2.1.4"
+base64-ng-bytes = "2.1.4"
+base64-ng-serde = "2.1.4"
 ```
 
 The Tokio and bytes state machines expose accepted/committed progress,

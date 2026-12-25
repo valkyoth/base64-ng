@@ -14,7 +14,7 @@ The harness measures caller-owned slice encode and strict decode for:
   and 64 KiB throughput cases.
 - Production auto dispatch, scalar, and each admitted backend that the current
   processor can execute safely.
-- Exact-pinned `base64 0.23.0` and `base64ct 1.8.3`.
+- Exact-pinned `base64 0.23.1` and `base64ct 1.8.3`.
 
 Comparison crates are included only for canonical valid inputs where alphabet,
 padding, input, output, and caller-owned-buffer semantics match. Results do not

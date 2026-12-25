@@ -24,7 +24,7 @@ for required in \
     '`legacy::ASCII_WHITESPACE`' \
     'does not wipe on drop' \
     '`base64ct` 1.8.3' \
-    '`base64` 0.23.0'
+    '`base64` 0.23.1'
 do
     if ! grep -F -q "$required" "$doc"; then
         echo "2.0 profiles: documentation is missing: $required" >&2
@@ -67,7 +67,7 @@ then
 fi
 
 grep -F -q 'base64ct = "=1.8.3"' perf/Cargo.toml
-grep -F -q 'base64 = "=0.23.0"' perf/Cargo.toml
+grep -F -q 'base64 = "=0.23.1"' perf/Cargo.toml
 
 cargo_run test --all-features --lib 'v2::legacy_tests'
 cargo_run test --all-features --lib 'v2::profile_tests'

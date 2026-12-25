@@ -6,7 +6,7 @@ multibase-upstream	multiformats multibase	d7406cdea189b82a0b3937f5737b440f5fa92f
 python-base64	CPython base64	3.13.14	PSF-2.0	alphabet-transform differential	crates/base64-ng-multibase/tests/interoperability.rs|crates/base64-ng-imap/tests/interoperability.rs|crates/base64-ng-password/tests/interoperability.rs
 gnu-iconv	GNU libc iconv	2.43	LGPL-2.1-or-later	complete IMAP mailbox cross-check	crates/base64-ng-imap/tests/interoperability.rs
 passlib-1.7.4	Passlib	1.7.4	BSD-3-Clause	PBKDF2 format vectors	spec/password/passlib-1.7.4-pbkdf2.rst
-base64-0.23.0	base64 Rust crate	0.23.0	MIT;Apache-2.0	configuration differential	protocol-registry/runner/src/references.rs
+base64-0.23.1	base64 Rust crate	0.23.1	MIT;Apache-2.0	configuration differential	protocol-registry/runner/src/references.rs
 base64ct-1.8.3	base64ct Rust crate	1.8.3	MIT;Apache-2.0	strict and PBKDF2 differential	protocol-registry/runner/src/references.rs
 sha-crypt-upstream	Ulrich Drepper sample implementation and vectors	2008-04-23	LicenseRef-Public-Domain	SHA-crypt independent implementation and vectors	spec/password/SHA-crypt.txt
 gnupg	GnuPG	2.5.21	GPL-3.0-or-later	OpenPGP dearmor differential	crates/base64-ng-openpgp/tests/interoperability.rs

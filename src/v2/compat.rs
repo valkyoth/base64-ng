@@ -1,7 +1,7 @@
 //! Explicit expert compatibility configurations.
 //!
 //! These ordinary codecs match the corresponding policy combinations in
-//! `base64` 0.23.0. They are neither WHATWG forgiving Base64 nor secret
+//! `base64` 0.23.1. They are neither WHATWG forgiving Base64 nor secret
 //! codecs. Strict applications should use the `STRICT_*` presets instead.
 
 use super::{

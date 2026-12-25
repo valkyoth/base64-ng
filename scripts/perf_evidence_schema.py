@@ -3,6 +3,25 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
+
+
+def base64_version(directory: Path, environment: dict[str, object]) -> str:
+    # Only the retained commit-5 comparison predates the reference upgrade.
+    campaign = "commit-5-correction-amd-9950x3d"
+    baseline = Path(__file__).resolve().parents[1] / "performance-baselines" / f"{campaign}-linux"
+    source = environment["source"]
+    measurement = environment["measurement"]
+    if (
+        directory.resolve() == baseline
+        and isinstance(source, dict)
+        and source["commit"] == "9665094362c535550e3a7cb5d812bf3bccccb0b7"
+        and isinstance(measurement, dict)
+        and measurement["campaign_id"] == campaign
+    ):
+        return "0.23.0"
+    return "0.23.1"
+
 
 BENCHMARK_FIELDS = [
     "schema_version",
@@ -84,7 +103,6 @@ PROFILES = {
     ("url-safe", "unpadded"),
 }
 OPERATIONS = {"encode", "decode"}
-ENGINES = {"base64-ng", "base64-0.23.0", "base64ct-1.8.3"}
 BACKEND_MINIMUM = {
     "auto": {"encode": 1, "decode": 1},
     "ssse3-sse4.1": {"encode": 12, "decode": 12},
@@ -171,7 +189,6 @@ MANIFEST_ARTIFACTS = {
     "summary.csv",
 }
 MANIFEST_STATIC_METADATA = {
-    "comparison_crates": "base64=0.23.0,base64ct=1.8.3",
     "minimum_backend_ratio_to_scalar": "0.95",
     "reproducibility_ratio_range": "0.50..2.00",
     "stack_bound_method": (

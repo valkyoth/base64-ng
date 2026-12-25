@@ -1,6 +1,14 @@
 # Changelog
 
-## 2.1.3 - Unreleased
+## 2.1.4 - Unreleased
+
+- Develop and build with Rust 1.101.0, retaining Rust 1.90.0 as the MSRV.
+- Pin sanitization 2.2.2, update the benchmark and protocol reference to
+  base64 0.23.1, and refresh fuzz build dependencies and CI tooling.
+- Rebuild both WASM artifacts and synchronize all 13 crates and the npm
+  loader at 2.1.4. No Base64 algorithm or public API changes.
+
+## 2.1.3
 
 - Fix RVV encoding on implementations that overwrite masked-off lanes under
   mask-agnostic policy (thanks to @carlosqwqqwq, PR #50).

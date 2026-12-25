@@ -78,7 +78,7 @@ def benchmark_rows() -> list[dict[str, str]]:
     engines = (
         ("base64-ng", "auto"),
         ("base64-ng", "scalar"),
-        ("base64-0.23.0", "external"),
+        ("base64-0.23.1", "external"),
         ("base64ct-1.8.3", "external"),
     )
     for operation in sorted(VALIDATOR.OPERATIONS):
@@ -326,6 +326,7 @@ def write_manifest(directory: Path, env: dict[str, object]) -> None:
         "campaign_id": measurement["campaign_id"],
         "sample_count": measurement["sample_count"],
         "target_bytes_per_sample": measurement["target_bytes_per_sample"],
+        "comparison_crates": "base64=0.23.1,base64ct=1.8.3",
         **VALIDATOR.MANIFEST_STATIC_METADATA,
     }
     lines = ["base64-ng performance evidence schema 1"]
@@ -396,6 +397,7 @@ def test_manifest_contract() -> None:
         directory = Path(temporary)
         manifest = directory / "MANIFEST.txt"
         metadata_mutations = {
+            "comparison_crates": "base64=0.23.0,base64ct=1.8.3",
             "source_commit": "f" * 40,
             "source_status": "dirty",
             "campaign_id": "other-campaign",
@@ -468,6 +470,12 @@ def main() -> None:
         )
         validate_fixture(directory)
 
+    expect_failure(
+        lambda _env, _availability, _resources, benchmarks: next(
+            row for row in benchmarks if row["engine"] == "base64-0.23.1"
+        ).update(engine="base64-0.23.0"),
+        "unpinned or unknown engine",
+    )
     expect_failure(
         lambda env, _availability, _resources, _benchmarks: env["source"].update(
             {"status": "dirty"}

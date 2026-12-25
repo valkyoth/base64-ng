@@ -105,7 +105,7 @@ validator. Historical policies still share their existing validation paths.
 - Four strict Standard/URL-safe padded/unpadded presets; historical slice,
   canonical slice, validation-only, owned allocation, reusable append, in-place,
   incremental, real sync writer, Tokio writer, and Bytes state adapters.
-- Exact available backends and exact-pinned `base64 0.23.0` / `base64ct 1.8.3`
+- Exact available backends and exact-pinned `base64 0.23.1` / `base64ct 1.8.3`
   comparators. They are comparison tools, not dependencies of the shipped core.
   Local path requirements span the baseline and candidate versions; source
   commits, not a registry's latest compatible release, select those crates.

@@ -12,7 +12,7 @@ for required in \
     'no allocation' \
     'padding-indifferent' \
     'noncanonical trailing bits' \
-    '`base64` `0.23.0`'
+    '`base64` `0.23.1`'
 do
     if ! grep -F -q "$required" docs/2.0_CODEC_SPECIFICATIONS.md; then
         echo "2.0 specifications: contract documentation is missing: $required" >&2

@@ -6,7 +6,7 @@ new dependency expands the audit, license, advisory, and supply-chain surface.
 
 ## Current Status
 
-The non-published `protocol-registry/runner` pins `base64` 0.23.0 and
+The non-published `protocol-registry/runner` pins `base64` 0.23.1 and
 `base64ct` 1.8.3 solely as independent release-evidence references. Its lock
 file, cargo-deny policy, RustSec audit, and license provenance are checked by
 `scripts/check-protocol-registry.sh`; neither crate enters a published runtime
@@ -34,8 +34,8 @@ dependency graph through this tooling.
   audit logs preserve the operator-attestation boundary.
 - `base64-ng-sanitization` is an optional companion package for applications
   that already admit `sanitization`; it is not a dependency of the core
-  `base64-ng` package. Version `2.1.3` requires an exact
-  `sanitization` `=2.2.1` dependency
+  `base64-ng` package. Version `2.1.4` requires an exact
+  `sanitization` `=2.2.2` dependency
   so callers can use `sanitization::ct::Choice`, native
   constant-time-oriented equality helpers, and opt-in locked-secret fill APIs
   without adding dependencies to the core crate. Release review must verify
@@ -70,7 +70,7 @@ dependency graph through this tooling.
   references, not package dependencies; final source and implementation pins
   belong to Commit 49.
 - The OpenPGP and PEM companions depend only on `base64-ng` by default.
-  Their `secrets` feature also pins `sanitization = "=2.2.1"` with defaults
+  Their `secrets` feature also pins `sanitization = "=2.2.2"` with defaults
   disabled, using its safe byte-slice wipe before releasing parser allocations.
   This adds no transitive runtime crates, works with `no_std` and `alloc`,
   and retains MSRV 1.90. The same owner and checksum review applies as for
