@@ -126,10 +126,12 @@ functional evidence only, not hardware admission or performance evidence.
 
 ### 2.1.4 Maintenance Patch
 
-The source baseline is `03b34005e2fde689cdbad0b7c79d7d880679564f`.
+The source baseline is `1e853bb0908f09885e75085090964dbe7b6597a4`.
 The same five closeout files and linear history rules as 2.1.3 apply.
 The pin grants no approval. Review `v2.1.3..HEAD` including the compiler,
-dependency, comparison tooling, CI and closeout changes.
+dependency, comparison tooling, CI and closeout changes. Verify that
+`decode_secret_staged` rejects insufficient staging capacity without
+allocating heap output and preserves malformed-input error precedence.
 
 Collect the standard maintenance evidence for all 13 crates and the npm
 loader at **2.1.4**. Full-release CI now requires **40 successful jobs**,
