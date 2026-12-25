@@ -2,7 +2,7 @@
 
 This is the default maintainer process. The executable closeout supports the
 synchronized 2.1.0 family, the 2.1.1 selective patch and the synchronized
-2.1.2 and 2.1.3 maintenance patches. Review and final evidence are specific to each candidate.
+2.1.2 through 2.1.4 maintenance patches. Review and final evidence are specific to each candidate.
 The older detailed campaign gates remain available for explicitly requested
 high-assurance work. Neither process is a military or whole-program certification.
 
@@ -124,6 +124,19 @@ correction, inspect the masked-lane scalar comparisons at VLEN 128, 256, 512
 and 1024 in the RISC-V job and assess the affected native route. QEMU is
 functional evidence only, not hardware admission or performance evidence.
 
+### 2.1.4 Maintenance Patch
+
+The source baseline is `03b34005e2fde689cdbad0b7c79d7d880679564f`.
+The same five closeout files and linear history rules as 2.1.3 apply.
+The pin grants no approval. Review `v2.1.3..HEAD` including the compiler,
+dependency, comparison tooling, CI and closeout changes.
+
+Collect the standard maintenance evidence for all 13 crates and the npm
+loader at **2.1.4**. Full-release CI now requires **40 successful jobs**,
+adding Rust 1.101.0 to the previous matrix. Check the Rust 1.90.0 MSRV,
+sanitization integration and both rebuilt WASM artifacts. Use fresh package,
+provenance, SBOM and reproducibility records for the exact final commit.
+
 ## Prepare The Collection
 
 Use a private `0700` `target/release-evidence` directory in the candidate checkout.
@@ -159,7 +172,7 @@ change-impact rationale, and the three checks after completing the actual review
 - `artifact-inspection`: package contents, all-family build results, npm install
   smoke, provenance, SBOMs, reproducibility and authenticated CI were inspected.
 - For 2.1.0, `retained-campaigns`: the listed changes do not invalidate the accepted
-  scopes. For 2.1.1 through 2.1.3 use `compiler-and-dependency-validation` instead;
+  scopes. For 2.1.1 through 2.1.4 use `compiler-and-dependency-validation` instead;
   no historical campaign claims are retained.
 
 The external `candidate/security-review.md` must contain singleton fields:
@@ -205,7 +218,7 @@ release shell and use that same shell for the commands below. Verify that the
 index and release plan match the intended tag **before** using the evidence key:
 
 ```sh
-release_tag="v2.1.3"
+release_tag="v2.1.4"
 sh scripts/finalize-release-evidence.sh --standard --verify --tag "$release_tag"
 ```
 

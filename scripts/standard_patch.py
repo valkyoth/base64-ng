@@ -13,7 +13,9 @@ SYNC_REVIEWED = "dddd238a27b5c802bc387f4acaa26e8ed146a9ad"
 SYNC_TRANSPORT_FIX = "2bab11137133335acbf17ed74d0e99184c197a81"
 RVV_RELEASE = {"version": "2.1.3", "policy": "synced-family"}
 RVV_BASELINE = "2c854a7fa5dcc22a5160fce3b3ea986a8249065d"
-SYNC_RELEASES = (SYNC_RELEASE, RVV_RELEASE)
+TOOLCHAIN_RELEASE = {"version": "2.1.4", "policy": "synced-family"}
+TOOLCHAIN_BASELINE = "03b34005e2fde689cdbad0b7c79d7d880679564f"
+SYNC_RELEASES = (SYNC_RELEASE, RVV_RELEASE, TOOLCHAIN_RELEASE)
 PATCH_RELEASES = (RELEASE, *SYNC_RELEASES)
 TRANSPORT_PATHS = {"docs/RELEASE.md", "scripts/crates_io_transport.py",
                    "scripts/test-crates-io-transport.py"}
@@ -75,7 +77,9 @@ def check_sync_history(root, tip, anchor, required_fix):
 
 
 def impact(root, current, release):
-    if release == RVV_RELEASE:
+    if release == TOOLCHAIN_RELEASE:
+        anchor = TOOLCHAIN_BASELINE
+    elif release == RVV_RELEASE:
         anchor = RVV_BASELINE
     elif release == SYNC_RELEASE:
         anchor = SYNC_REVIEWED
@@ -121,6 +125,8 @@ def ci_jobs(release):
         jobs.add(f"Platform tests ({os})")
     if release in SYNC_RELEASES:
         jobs.add("Rust compatibility (1.100.1)")
+        if release == TOOLCHAIN_RELEASE:
+            jobs.add("Rust compatibility (1.101.0)")
     elif release != RELEASE:
         raise ValueError("unsupported maintenance release plan")
     return jobs

@@ -403,16 +403,22 @@ class SourceTests(unittest.TestCase):
 
 
     def test_rvv_patch_has_its_own_baseline_and_no_publisher_exception(self):
+        self.check_sync_baseline("2.1.3", "RVV_BASELINE")
+
+    def test_toolchain_patch_has_its_own_baseline_and_no_publisher_exception(self):
+        self.check_sync_baseline("2.1.4", "TOOLCHAIN_BASELINE")
+
+    def check_sync_baseline(self, version, baseline):
         rules = standard.standard_patch
         doc = "docs/RELEASE_STANDARD.md"
         self.write(doc, "original")
         for path in rules.TRANSPORT_PATHS:
             self.write(path, "old")
-        self.write("release-crates.toml", '[release]\nversion="2.1.3"\npolicy="synced-family"')
+        self.write("release-crates.toml", f'[release]\nversion="{version}"\npolicy="synced-family"')
         anchor = self.commit()
         self.write(doc, "closeout")
         clean = self.commit()
-        with patch.object(rules, "RVV_BASELINE", anchor):
+        with patch.object(rules, baseline, anchor):
             policy, impact = self.assess()
             self.assertIsNone(policy)
             self.assertEqual(impact["baseline"]["commit"], anchor)
@@ -580,6 +586,8 @@ class PatchTests(unittest.TestCase):
 
 class SynchronizedPatchTests(PatchTests):
     version = "2.1.2"
+    job_count = 39
+    newest_rust = "1.100.1"
 
     def fixture_plan(self):
         companions = "bytes derive imap mime multibase openpgp password pem sanitization serde subtle tokio".split()
@@ -593,9 +601,10 @@ class SynchronizedPatchTests(PatchTests):
         ci_file = self.evidence / standard.metadata.CI
         original = ci_file.read_bytes()
         ci = json.loads(original)
-        self.assertEqual(len(ci["jobs"]), 39)
-        ci["jobs"] = [job for job in ci["jobs"] if job["name"] != "Rust compatibility (1.100.1)"]
-        self.assertEqual(len(ci["jobs"]), 38)
+        self.assertEqual(len(ci["jobs"]), self.job_count)
+        newest = f"Rust compatibility ({self.newest_rust})"
+        ci["jobs"] = [job for job in ci["jobs"] if job["name"] != newest]
+        self.assertEqual(len(ci["jobs"]), self.job_count - 1)
         self.f.json(standard.metadata.CI, ci)
         with self.assertRaisesRegex(ValueError, "complete job inventory"):
             self.run_mode("check")
@@ -609,6 +618,12 @@ class SynchronizedPatchTests(PatchTests):
 
 class RvvPatchTests(SynchronizedPatchTests):
     version = "2.1.3"
+
+
+class ToolchainPatchTests(SynchronizedPatchTests):
+    version = "2.1.4"
+    job_count = 40
+    newest_rust = "1.101.0"
 
 
 if __name__ == "__main__":
